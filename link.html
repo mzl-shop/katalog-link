@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Katalog Affiliate — TikTok Shop &amp; Shopee</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            shopee: {
+              DEFAULT: '#EE4D2D',
+              dark: '#D73211',
+              soft: '#FFF1EE',
+            },
+            tiktok: {
+              DEFAULT: '#0F172A',
+              pink: '#FE2C55',
+              cyan: '#25F4EE',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 antialiased">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Shared Catalog Read-Only Banner (Shown only when opened via #data= link) -->
+  <div id="sharedViewBanner" class="hidden bg-indigo-600 text-white text-xs sm:text-sm px-4 py-2.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Kamu sedang melihat katalog produk yang dibagikan (Mode Pengunjung).</span>
+      </div>
+      <button
+        type="button"
+        data-action="exit-shared-view"
+        class="px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 font-semibold text-xs transition cursor-pointer"
+      >
+        Kembali ke Katalog Lokal Saya
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <!-- Brand / Store Profile -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl overflow-hidden bg-gradient-to-br from-rose-500 via-orange-500 to-amber-500 flex items-center justify-center text-white font-bold shadow-sm shrink-0 border border-slate-200/50 dark:border-slate-700">
+          <img
+            id="storeAvatarImg"
+            src=""
+            alt="Avatar Toko"
+            class="w-full h-full object-cover hidden"
+          />
+          <svg id="storeAvatarFallback" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="storeNameDisplay" class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white truncate">
+              Rekomendasi Produk Pilihan
+            </h1>
+            <span id="modeStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Mode Pengunjung
+            </span>
+          </div>
+          <p id="storeBioDisplay" class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            Kurasi barang viral &amp; berkualitas di TikTok Shop dan Shopee
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Foto Profil Galeri Preview (muncul bila dipilih dari galeri) ---
+
+        <!-- Theme Toggle -->
+        <button
+          type="button"
+          data-action="toggle-theme"
+          title="Ganti Tema Gelap / Terang"
+          aria-label="Ganti Tema"
+          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+        >
+          <svg id="iconSun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="iconMoon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <!-- Admin Toggle Button -->
+        <button
+          id="headerAdminBtn"
+          type="button"
+          data-action="toggle-admin"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 shadow-sm transition cursor-pointer"
+        >
+          <svg id="iconLockClosed" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <svg id="iconLockOpen" class="w-4 h-4 hidden text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+          </svg>
+          <span id="headerAdminBtnText">Mode Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- ADMIN PANEL (Hidden in Viewer Mode) -->
+    <section id="adminPanel" class="hidden rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-400/80 dark:border-amber-500/50 shadow-sm overflow-hidden animate-pop">
+      <!-- Admin Top Bar -->
+      <div class="bg-gradient-to-r from-amber-50 via-orange-50/70 to-rose-50/60 dark:from-amber-950/50 dark:via-slate-900 dark:to-rose-950/30 px-5 sm:px-6 py-4 border-b border-amber-200/70 dark:border-amber-800/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+              Panel Admin — Kelola Link Affiliate
+            </h2>
+            <p class="text-xs text-slate-600 dark:text-slate-400">
+              Tambah, edit, atau hapus produk di sini. Klik <strong>Salin Link Toko</strong> untuk membagikan katalog versi terbaru ke pengunjung.
+            </p>
+          </div>
+        </div>
+
+        <!-- Admin Quick Tools -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-action="share-catalog-link"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            Salin Link Toko untuk Dibagikan
+          </button>
+
+          <button
+            type="button"
+            data-action="open-settings"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer"
+          >
+            Pengaturan &amp; PIN
+          </button>
+
+          <button
+            type="button"
+            data-action="confirm-delete-all"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-800/50 hover:bg-rose-100 dark:hover:bg-rose-900/70 transition cursor-pointer"
+          >
+            Hapus Semua
+          </button>
+
+          <button
+            type="button"
+            data-action="lock-admin"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 hover:opacity-90 transition cursor-pointer"
+          >
+            Keluar Admin
+          </button>
+        </div>
+      </div>
+
+      <!-- Gallery Profile & Background Picker (Inside Admin Panel) -->
+      <div class="px-5 sm:px-6 pt-5">
+        <div id="galeriKatalogBar" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-800/70 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inputFotoProfilGaleri" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+              Foto Profil (Galeri / GIF)
+            </label>
+            <input id="inputFotoProfilGaleri" type="file" accept="image/*" class="block w-full text-xs text-slate-600 dark:text-slate-300" />
+          </div>
+
+          <div>
+            <label for="inputLatarGaleri" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+              Latar Belakang (Galeri / GIF)
+            </label>
+            <input id="inputLatarGaleri" type="file" accept="image/*" class="block w-full text-xs text-slate-600 dark:text-slate-300" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Add / Edit Product Form -->
+      <div class="p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="formModeTitle" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span id="formModeDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            Tambah Produk Affiliate Baru
+          </h3>
+          <button
+            id="cancelEditBtn"
+            type="button"
+            data-action="cancel-edit"
+            class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+          >
+            Batal Edit
+          </button>
+        </div>
+
+        <form id="productForm" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <input type="hidden" id="editingProductId" value="" />
+
+          <!-- Nama Produk -->
+          <div class="md:col-span-6">
+            <label for="inputTitle" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Nama Produk <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="inputTitle"
+              type="text"
+              required
+              placeholder="Contoh: TWS Bluetooth Low Latency Gaming & Musik"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+            />
+          </div>
+
+          <!-- Platform -->
+          <div class="md:col-span-3">
+            <label for="inputPlatform" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Platform <span class="text-rose-500">*</span>
+            </label>
+            <select
+              id="inputPlatform"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition cursor-pointer"
+            >
+              <option value="TikTok Shop">TikTok Shop</option>
+              <option value="Shopee">Shopee</option>
+            </select>
+          </div>
+
+          <!-- Kategori -->
+          <div class="md:col-span-3">
+            <label for="inputCategory" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Kategori
+            </label>
+            <input
+              id="inputCategory"
+              type="text"
+              list="categoryPresets"
+              placeholder="Pilih atau ketik..."
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+            />
+            <datalist id="categoryPresets">
+              <option value="Elektronik"></option>
+              <option value="Fashion"></option>
+              <option value="Skincare"></option>
+              <option value="Rumah Tangga"></option>
+              <option value="Makanan & Minuman"></option>
+              <option value="Lainnya"></option>
+            </datalist>
+          </div>
+
+          <!-- Link Affiliate -->
+          <div class="md:col-span-8">
+            <label for="inputUrl" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              URL Link Affiliate <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="inputUrl"
+              type="text"
+              required
+              placeholder="https://vt.tiktok.com/... atau https://s.shopee.co.id/..."
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+            />
+          </div>
+
+          <!-- Harga / Label Promo -->
+          <div class="md:col-span-4">
+            <label for="inputPrice" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Harga / Label Promo (Opsional)
+            </label>
+            <input
+              id="inputPrice"
+              type="text"
+              placeholder="Contoh: Rp 75.000 atau Diskon 50%"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+            />
+          </div>
+
+          <!-- URL Gambar + Preview -->
+          <div class="md:col-span-7">
+            <label for="inputImage" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              URL Gambar Produk (Opsional)
+            </label>
+            <div class="flex items-center gap-3">
+              <input
+                id="inputImage"
+                type="text"
+                placeholder="https://... (kosongkan untuk thumbnail otomatis)"
+                class="flex-1 px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+              />
+              <div class="w-11 h-11 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 flex items-center justify-center">
+                <img
+                  id="formImagePreview"
+                  src=""
+                  alt="Preview"
+                  class="w-full h-full object-cover hidden"
+                />
+                <svg id="formImagePlaceholder" class="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Deskripsi Singkat -->
+          <div class="md:col-span-5">
+            <label for="inputDesc" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Catatan / Deskripsi Singkat (Opsional)
+            </label>
+            <input
+              id="inputDesc"
+              type="text"
+              placeholder="Contoh: Bahan adem, jahitan rapi, pengiriman cepat"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+            />
+          </div>
+
+          <!-- Submit Button -->
+          <div class="md:col-span-12 flex items-center justify-end pt-1">
+            <button
+              type="submit"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-rose-600 to-orange-500 hover:from-rose-500 hover:to-orange-400 text-white shadow-sm transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span id="submitBtnLabel">Simpan Produk</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Search, Platform Filter, Sort & Category Controls -->
+    <section class="bg-white/95 dark:bg-slate-900/95 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <!-- Platform Tabs -->
+        <div id="platformTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+          <button
+            type="button"
+            data-action="filter-platform"
+            data-platform="Semua"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0 bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+          >
+            Semua (<span id="countAll">0</span>)
+          </button>
+          <button
+            type="button"
+            data-action="filter-platform"
+            data-platform="TikTok Shop"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+          >
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#FE2C55]"></span>
+              TikTok Shop (<span id="countTikTok">0</span>)
+            </span>
+          </button>
+          <button
+            type="button"
+            data-action="filter-platform"
+            data-platform="Shopee"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+          >
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#EE4D2D]"></span>
+              Shopee (<span id="countShopee">0</span>)
+            </span>
+          </button>
+        </div>
+
+        <!-- Search & Sort Controls -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="relative flex-1 sm:w-64">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Cari produk..."
+              class="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-amber-400 transition"
+            />
+            <button
+              id="clearSearchBtn"
+              type="button"
+              data-action="clear-search"
+              title="Hapus pencarian"
+              class="hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <select
+            id="sortSelect"
+            aria-label="Urutkan produk"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-amber-400 transition cursor-pointer"
+          >
+            <option value="custom">Urutan: Standar</option>
+            <option value="newest">Urutan: Terbaru</option>
+            <option value="price-asc">Harga: Terendah</option>
+            <option value="price-desc">Harga: Tertinggi</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Dynamic Category Chips -->
+      <div id="categoryBar" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-slate-100 dark:border-slate-800">
+        <span class="text-xs font-medium text-slate-400 shrink-0">Kategori:</span>
+        <div id="categoryList" class="flex items-center gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Status Bar + Salin Semua -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 px-1">
+      <p id="resultsCounter">Menampilkan 0 produk</p>
+      <div class="flex items-center gap-3">
+        <button
+          id="copyAllBtn"
+          type="button"
+          data-action="copy-all-products"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Salin Semua</span>
+        </button>
+        <button
+          id="resetFiltersBtn"
+          type="button"
+          data-action="reset-filters"
+          class="hidden font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+        >
+          Reset Filter
+        </button>
+      </div>
+    </div>
+
+    <!-- Product Grid (2 columns on mobile, 3 on tablet, 4 on desktop) -->
+    <section id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-dashed border-slate-300 dark:border-slate-700 p-10 sm:p-14 text-center space-y-3">
+      <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+        </svg>
+      </div>
+      <h3 id="emptyTitle" class="text-base sm:text-lg font-bold text-slate-800 dark:text-white">
+        Belum ada produk
+      </h3>
+      <p id="emptyDesc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+        Katalog masih kosong atau tidak ada produk yang cocok dengan filter saat ini.
+      </p>
+      <div id="emptyAdminActions" class="hidden pt-2">
+        <button
+          type="button"
+          data-action="restore-sample"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition cursor-pointer"
+        >
+          Muat Contoh Produk
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 mt-8 border-t border-slate-200/80 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+    <p>Link affiliate resmi TikTok Shop &amp; Shopee • Klik Beli Sekarang untuk menuju halaman produk.</p>
+    <div class="flex items-center gap-4">
+      <button
+        type="button"
+        data-action="copy-page-html"
+        class="font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline underline-offset-4 transition cursor-pointer"
+      >
+        Salin Kode HTML
+      </button>
+      <button
+        id="footerAdminBtn"
+        type="button"
+        data-action="toggle-admin"
+        class="font-semibold text-slate-700 dark:text-slate-200 hover:text-rose-600 dark:hover:text-amber-400 underline underline-offset-4 transition cursor-pointer"
+      >
+        Masuk Mode Admin
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: PIN Login Modal -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5 animate-pop">
+      <div class="flex items-start justify-between">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <button
+          type="button"
+          data-action="close-modal"
+          data-modal="pinModal"
+          class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Masuk Mode Admin</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          Masukkan PIN untuk menambah, mengedit, atau menghapus link produk affiliate.
+        </p>
+        <div class="mt-2.5 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800/50 text-[11px] text-amber-800 dark:text-amber-300">
+          PIN default: <strong class="font-mono">1234</strong> • Shortcut: <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-amber-300/60 dark:border-slate-700 font-mono text-[10px]">Alt+A</kbd>
+        </div>
+      </div>
+
+      <form id="pinForm" class="space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="pinInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Kode PIN</label>
+            <button
+              id="togglePinViewBtn"
+              type="button"
+              data-action="toggle-pin-visibility"
+              class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
+            >
+              Tampilkan PIN
+            </button>
+          </div>
+          <input
+            id="pinInput"
+            type="password"
+            inputmode="numeric"
+            required
+            placeholder="••••"
+            class="w-full px-4 py-3 rounded-xl text-center text-base font-bold tracking-widest bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+          />
+          <p id="pinErrorText" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 mt-1.5">
+            PIN salah. Silakan coba lagi.
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 transition cursor-pointer"
+        >
+          Buka Panel Admin
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Settings, Backup & PIN Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5 animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3.5">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Pengaturan Toko, Backup &amp; PIN</h3>
+        <button
+          type="button"
+          data-action="close-modal"
+          data-modal="settingsModal"
+          class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="settingsForm" class="space-y-4">
+        <div>
+          <label for="settingStoreName" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            Nama Toko / Katalog
+          </label>
+          <input
+            id="settingStoreName"
+            type="text"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+        </div>
+
+        <div>
+          <label for="settingStoreBio" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            Tagline / Deskripsi Toko
+          </label>
+          <input
+            id="settingStoreBio"
+            type="text"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+        </div>
+
+        <div>
+          <label for="settingStoreAvatar" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            URL Avatar / Logo Toko (Opsional)
+          </label>
+          <input
+            id="settingStoreAvatar"
+            type="text"
+            placeholder="https://..."
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+        </div>
+
+        <div>
+          <label for="settingNewPin" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            Ganti PIN Admin (Minimal 4 karakter)
+          </label>
+          <input
+            id="settingNewPin"
+            type="text"
+            placeholder="Kosongkan jika tidak ingin mengubah PIN"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+        </div>
+
+        <!-- Backup & Restore Section -->
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Backup &amp; Pemulihan Data</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-action="export-json"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+            >
+              Export JSON
+            </button>
+            <label
+              for="importJsonFile"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+            >
+              Import JSON
+            </label>
+            <input id="importJsonFile" type="file" accept="application/json,.json" class="hidden" />
+            <button
+              type="button"
+              data-action="restore-sample"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/70 text-amber-700 dark:text-amber-300 transition cursor-pointer"
+            >
+              Reset Contoh Awal
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            data-action="close-modal"
+            data-modal="settingsModal"
+            class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 transition cursor-pointer"
+          >
+            Simpan Pengaturan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Custom Confirmation Modal (Single Delete or Delete All) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 animate-pop">
+      <div class="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </div>
+      <div>
+        <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Konfirmasi Hapus</h3>
+        <p id="confirmModalDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button
+          type="button"
+          data-action="close-modal"
+          data-modal="confirmModal"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          data-action="execute-confirm"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer"
+        >
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        PRODUCTS: 'aff_catalog_products_v2',
+        PROFILE: 'aff_catalog_profile_v2',
+        THEME: 'aff_catalog_theme_v2',
+        GALLERY_PROFILE: 'profil_galeri_katalog',
+        GALLERY_BG: 'latar_galeri_katalog'
+      };
+
+      const DEFAULT_PROFILE = {
+        storeName: 'Rekomendasi Produk Pilihan',
+        storeBio: 'Kurasi barang viral & berkualitas di TikTok Shop dan Shopee',
+        storeAvatar: '',
+        adminPin: '1234'
+      };
+
+      const SAMPLE_PRODUCTS = [
+        {
+          id: 'sample-1',
+          title: 'Lampu Meja LED Minimalis 3 Mode Cahaya Sentuh',
+          platform: 'Shopee',
+          url: 'https://shopee.co.id',
+          category: 'Rumah Tangga',
+          price: 'Rp 45.000',
+          desc: 'Cahaya hangat & putih terang, hemat listrik untuk meja kerja.',
+          image: 'https://placehold.co/600x420/FFF1EE/EE4D2D?text=Shopee+%7C+Lampu+Meja+LED',
+          createdAt: 1700000003000
+        },
+        {
+          id: 'sample-2',
+          title: 'Mic Wireless Clip-On Dual Receiver untuk Konten Kreator',
+          platform: 'TikTok Shop',
+          url: 'https://www.tiktok.com/shop',
+          category: 'Elektronik',
+          price: 'Rp 98.000',
+          desc: 'Plug & play tanpa aplikasi, suara jernih dengan noise reduction.',
+          image: 'https://placehold.co/600x420/0F172A/25F4EE?text=TikTok+Shop+%7C+Mic+Wireless',
+          createdAt: 1700000002000
+        },
+        {
+          id: 'sample-3',
+          title: 'Sunscreen Hybrid SPF 50 PA++++ Ringan Tanpa Whitecast',
+          platform: 'Shopee',
+          url: 'https://shopee.co.id',
+          category: 'Skincare',
+          price: 'Rp 54.000',
+          desc: 'Cepat meresap, tidak lengket, aman dipakai setiap hari.',
+          image: 'https://placehold.co/600x420/FDF2F8/DB2777?text=Shopee+%7C+Sunscreen+SPF50',
+          createdAt: 1700000001000
+        }
+      ];
+
+      // Centralized State
+      const state = {
+        products: [],
+        profile: { ...DEFAULT_PROFILE },
+        isAdmin: false,
+        isSharedReadOnly: false,
+        filterPlatform: 'Semua',
+        filterCategory: 'Semua',
+        searchQuery: '',
+        sortBy: 'custom',
+        confirmAction: null
+      };
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function escapeHtml(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeUrl(raw) {
+        const trimmed = (raw || '').trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return 'https://' + trimmed;
+      }
+
+      function isValidUrl(str) {
+        try {
+          const u = new URL(str);
+          return u.protocol === 'http:' || u.protocol === 'https:';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function parseNumericPrice(priceStr) {
+        if (!priceStr) return null;
+        const digits = String(priceStr).replace(/[^\d]/g, '');
+        if (!digits) return null;
+        const num = parseInt(digits, 10);
+        return Number.isNaN(num) ? null : num;
+      }
+
+      function getFallbackThumbnail(platform) {
+        if (platform === 'TikTok Shop') {
+          return 'https://placehold.co/600x420/0F172A/25F4EE?text=TikTok+Shop';
+        }
+        return 'https://placehold.co/600x420/FFF1EE/EE4D2D?text=Shopee';
+      }
+
+      function showToast(message, variant) {
+        const container = $('toastContainer');
+        if (!container) return;
+
+        const styles = {
+          success: 'bg-slate-900 text-white dark:bg-emerald-600 border-slate-800 dark:border-emerald-500',
+          error: 'bg-rose-600 text-white border-rose-500',
+          info: 'bg-slate-800 text-white border-slate-700'
+        };
+
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs sm:text-sm font-medium animate-pop ' + (styles[variant] || styles.success);
+        el.textContent = message;
+        container.appendChild(el);
+
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          el.style.transition = 'all 0.2s ease';
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 220);
+        }, 2800);
+      }
+
+      function copyText(text, successMsg) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          const copied = document.execCommand('copy');
+          document.body.removeChild(textarea);
+
+          if (copied) {
+            showToast(successMsg || 'Berhasil disalin!', 'success');
+          } else {
+            showToast('Gagal menyalin otomatis.', 'error');
+          }
+        } catch (err) {
+          showToast('Tidak dapat menyalin teks.', 'error');
+        }
+      }
+
+      function copyAllFilteredProducts() {
+        const list = getFilteredAndSortedProducts();
+        if (!list || list.length === 0) {
+          showToast('Tidak ada produk untuk disalin.', 'info');
+          return;
+        }
+
+        const header = (state.profile.storeName || 'Katalog Produk Affiliate') + '\n' + '====================================\n\n';
+        const lines = list.map(function (item, index) {
+          const parts = [
+            (index + 1) + '. ' + item.title + ' [' + item.platform + ']'
+          ];
+          if (item.price) {
+            parts.push('   Harga: ' + item.price);
+          }
+          if (item.category) {
+            parts.push('   Kategori: ' + item.category);
+          }
+          parts.push('   Link: ' + item.url);
+          return parts.join('\n');
+        });
+
+        const formatted = header + lines.join('\n\n');
+        copyText(formatted, 'Menyalin ' + list.length + ' produk & link affiliate!');
+      }
+
+      function copyFullPageHtml() {
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        copyText(fullHtml, 'Kode HTML halaman berhasil disalin!');
+      }
+
+      function encodeCatalogHash() {
+        try {
+          const compactPayload = {
+            n: state.profile.storeName,
+            b: state.profile.storeBio,
+            a: state.profile.storeAvatar,
+            p: state.products.map(function (item) {
+              return [
+                item.title,
+                item.platform === 'Shopee' ? 1 : 0,
+                item.url,
+                item.category || '',
+                item.price || '',
+                item.desc || '',
+                item.image || ''
+              ];
+            })
+          };
+          const jsonStr = JSON.stringify(compactPayload);
+          const bytes = new TextEncoder().encode(jsonStr);
+          let binary = '';
+          for (let i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i]);
+          }
+          const base64 = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+          return base64;
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function tryDecodeSharedHash() {
+        try {
+          const hash = window.location.hash || '';
+          if (!hash.startsWith('#data=')) return false;
+          const rawBase64 = hash.slice(6).replace(/-/g, '+').replace(/_/g, '/');
+          if (!rawBase64) return false;
+
+          const binary = atob(rawBase64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          const jsonStr = new TextDecoder().decode(bytes);
+          const parsed = JSON.parse(jsonStr);
+
+          if (!parsed || !Array.isArray(parsed.p)) return false;
+
+          state.profile.storeName = typeof parsed.n === 'string' && parsed.n.trim() ? parsed.n.trim() : DEFAULT_PROFILE.storeName;
+          state.profile.storeBio = typeof parsed.b === 'string' ? parsed.b : DEFAULT_PROFILE.storeBio;
+          state.profile.storeAvatar = typeof parsed.a === 'string' ? parsed.a : '';
+
+          state.products = parsed.p.map(function (row, idx) {
+            return {
+              id: 'shared-' + idx,
+              title: String(row[0] || 'Produk'),
+              platform: row[1] === 1 ? 'Shopee' : 'TikTok Shop',
+              url: normalizeUrl(String(row[2] || 'https://shopee.co.id')),
+              category: String(row[3] || ''),
+              price: String(row[4] || ''),
+              desc: String(row[5] || ''),
+              image: String(row[6] || ''),
+              createdAt: Date.now() - idx * 1000
+            };
+          });
+
+          state.isSharedReadOnly = true;
+          state.isAdmin = false;
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function loadData() {
+        if (tryDecodeSharedHash()) {
+          return;
+        }
+
+        state.isSharedReadOnly = false;
+
+        try {
+          const rawProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+          if (rawProducts !== null) {
+            const parsed = JSON.parse(rawProducts);
+            state.products = Array.isArray(parsed) ? parsed : [];
+          } else {
+            state.products = SAMPLE_PRODUCTS.slice();
+            saveProducts();
+          }
+        } catch (e) {
+          state.products = SAMPLE_PRODUCTS.slice();
+        }
+
+        try {
+          const rawProfile = localStorage.getItem(STORAGE_KEYS.PROFILE);
+          if (rawProfile) {
+            const parsedProfile = JSON.parse(rawProfile);
+            state.profile = Object.assign({}, DEFAULT_PROFILE, parsedProfile);
+          }
+        } catch (e) {
+          state.profile = { ...DEFAULT_PROFILE };
+        }
+      }
+
+      function saveProducts() {
+        if (state.isSharedReadOnly) return;
+        try {
+          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(state.products));
+        } catch (e) {
+          showToast('Gagal menyimpan ke penyimpanan browser.', 'error');
+        }
+      }
+
+      function saveProfile() {
+        if (state.isSharedReadOnly) return;
+        try {
+          localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(state.profile));
+        } catch (e) {
+          showToast('Gagal menyimpan pengaturan toko.', 'error');
+        }
+      }
+
+      function initTheme() {
+        let dark = false;
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+          if (saved) {
+            dark = saved === 'dark';
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            dark = true;
+          }
+        } catch (e) {
+          dark = false;
+        }
+        applyTheme(dark);
+      }
+
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        $('iconSun').classList.toggle('hidden', !isDark);
+        $('iconMoon').classList.toggle('hidden', isDark);
+        try {
+          localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+        } catch (e) {}
+      }
+
+      function openModal(modalId) {
+        const modal = $(modalId);
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal(modalId) {
+        const modal = $(modalId);
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        if (modalId === 'confirmModal') {
+          state.confirmAction = null;
+        }
+      }
+
+      function syncHeaderAndMode() {
+        $('storeNameDisplay').textContent = state.profile.storeName || DEFAULT_PROFILE.storeName;
+        $('storeBioDisplay').textContent = state.profile.storeBio || DEFAULT_PROFILE.storeBio;
+        document.title = (state.profile.storeName || 'Katalog Affiliate') + ' — TikTok Shop & Shopee';
+
+        const avatarImg = $('storeAvatarImg');
+        const avatarFallback = $('storeAvatarFallback');
+        if (state.profile.storeAvatar && isValidUrl(state.profile.storeAvatar)) {
+          avatarImg.src = state.profile.storeAvatar;
+          avatarImg.classList.remove('hidden');
+          avatarFallback.classList.add('hidden');
+          avatarImg.onerror = function () {
+            avatarImg.classList.add('hidden');
+            avatarFallback.classList.remove('hidden');
+          };
+        } else {
+          avatarImg.classList.add('hidden');
+          avatarFallback.classList.remove('hidden');
+        }
+
+        $('sharedViewBanner').classList.toggle('hidden', !state.isSharedReadOnly);
+        $('headerAdminBtn').classList.toggle('hidden', state.isSharedReadOnly);
+        $('footerAdminBtn').classList.toggle('hidden', state.isSharedReadOnly);
+
+        const badge = $('modeStatusBadge');
+        if (state.isAdmin && !state.isSharedReadOnly) {
+          $('adminPanel').classList.remove('hidden');
+          $('headerAdminBtnText').textContent = 'Keluar Admin';
+          $('footerAdminBtn').textContent = 'Keluar Mode Admin';
+          $('iconLockClosed').classList.add('hidden');
+          $('iconLockOpen').classList.remove('hidden');
+          badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300/70 dark:border-amber-700/70 shrink-0';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Mode Admin';
+        } else {
+          $('adminPanel').classList.add('hidden');
+          resetProductForm();
+          $('headerAdminBtnText').textContent = 'Mode Admin';
+          $('footerAdminBtn').textContent = 'Masuk Mode Admin';
+          $('iconLockClosed').classList.remove('hidden');
+          $('iconLockOpen').classList.add('hidden');
+          badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70 shrink-0';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Mode Pengunjung';
+        }
+
+        renderCatalog();
+      }
+
+      function updateFormImagePreview() {
+        const rawUrl = normalizeUrl($('inputImage').value);
+        const img = $('formImagePreview');
+        const placeholder = $('formImagePlaceholder');
+
+        if (rawUrl && isValidUrl(rawUrl)) {
+          img.src = rawUrl;
+          img.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+          img.onerror = function () {
+            img.classList.add('hidden');
+            placeholder.classList.remove('hidden');
+          };
+        } else {
+          img.classList.add('hidden');
+          placeholder.classList.remove('hidden');
+        }
+      }
+
+      function resetProductForm() {
+        $('productForm').reset();
+        $('editingProductId').value = '';
+        $('formModeTitle').innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Tambah Produk Affiliate Baru';
+        $('submitBtnLabel').textContent = 'Simpan Produk';
+        $('cancelEditBtn').classList.add('hidden');
+        updateFormImagePreview();
+      }
+
+      function startEditProduct(productId) {
+        if (!state.isAdmin) return;
+        const item = state.products.find(function (p) {
+          return String(p.id) === String(productId);
+        });
+        if (!item) return;
+
+        $('editingProductId').value = item.id;
+        $('inputTitle').value = item.title || '';
+        $('inputPlatform').value = item.platform === 'Shopee' ? 'Shopee' : 'TikTok Shop';
+        $('inputCategory').value = item.category || '';
+        $('inputUrl').value = item.url || '';
+        $('inputPrice').value = item.price || '';
+        $('inputImage').value = item.image || '';
+        $('inputDesc').value = item.desc || '';
+
+        $('formModeTitle').innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Edit Produk: ' + escapeHtml(item.title);
+        $('submitBtnLabel').textContent = 'Perbarui Produk';
+        $('cancelEditBtn').classList.remove('hidden');
+        updateFormImagePreview();
+
+        $('adminPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('inputTitle').focus();
+      }
+
+      function handleProductFormSubmit(e) {
+        e.preventDefault();
+        if (!state.isAdmin) return;
+
+        const title = $('inputTitle').value.trim();
+        const platform = $('inputPlatform').value === 'Shopee' ? 'Shopee' : 'TikTok Shop';
+        const category = $('inputCategory').value.trim();
+        const normalizedLink = normalizeUrl($('inputUrl').value);
+        const price = $('inputPrice').value.trim();
+        const rawImage = $('inputImage').value.trim();
+        const normalizedImage = rawImage ? normalizeUrl(rawImage) : '';
+        const desc = $('inputDesc').value.trim();
+        const editingId = $('editingProductId').value.trim();
+
+        if (!title) {
+          showToast('Nama produk wajib diisi.', 'error');
+          return;
+        }
+        if (!normalizedLink || !isValidUrl(normalizedLink)) {
+          showToast('Masukkan URL link affiliate yang valid.', 'error');
+          return;
+        }
+        if (normalizedImage && !isValidUrl(normalizedImage)) {
+          showToast('URL gambar tidak valid.', 'error');
+          return;
+        }
+
+        if (editingId) {
+          const idx = state.products.findIndex(function (p) {
+            return String(p.id) === String(editingId);
+          });
+          if (idx !== -1) {
+            state.products[idx] = Object.assign({}, state.products[idx], {
+              title: title,
+              platform: platform,
+              category: category,
+              url: normalizedLink,
+              price: price,
+              image: normalizedImage,
+              desc: desc
+            });
+            showToast('Produk berhasil diperbarui!', 'success');
+          }
+        } else {
+          const newProduct = {
+            id: 'prod-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            title: title,
+            platform: platform,
+            category: category,
+            url: normalizedLink,
+            price: price,
+            image: normalizedImage,
+            desc: desc,
+            createdAt: Date.now()
+          };
+          state.products.unshift(newProduct);
+          showToast('Produk baru ditambahkan ke katalog!', 'success');
+        }
+
+        saveProducts();
+        resetProductForm();
+        renderCatalog();
+      }
+
+      function requestDeleteOne(productId) {
+        if (!state.isAdmin) return;
+        const target = state.products.find(function (p) {
+          return String(p.id) === String(productId);
+        });
+        if (!target) return;
+
+        state.confirmAction = { type: 'delete-one', id: String(target.id) };
+        $('confirmModalTitle').textContent = 'Hapus Produk Ini?';
+        $('confirmModalDesc').textContent = '"' + target.title + '" (' + target.platform + ') akan dihapus dari katalog.';
+        openModal('confirmModal');
+      }
+
+      function requestDeleteAll() {
+        if (!state.isAdmin) return;
+        if (state.products.length === 0) {
+          showToast('Katalog sudah kosong.', 'info');
+          return;
+        }
+        state.confirmAction = { type: 'delete-all' };
+        $('confirmModalTitle').textContent = 'Hapus Semua Produk?';
+        $('confirmModalDesc').textContent = 'Seluruh (' + state.products.length + ') produk di katalog akan dihapus permanen.';
+        openModal('confirmModal');
+      }
+
+      function executeConfirmedAction() {
+        if (!state.isAdmin || !state.confirmAction) {
+          closeModal('confirmModal');
+          return;
+        }
+
+        if (state.confirmAction.type === 'delete-one') {
+          const targetId = String(state.confirmAction.id);
+          state.products = state.products.filter(function (p) {
+            return String(p.id) !== targetId;
+          });
+          if ($('editingProductId').value === targetId) {
+            resetProductForm();
+          }
+          saveProducts();
+          closeModal('confirmModal');
+          renderCatalog();
+          showToast('Produk berhasil dihapus.', 'info');
+        } else if (state.confirmAction.type === 'delete-all') {
+          state.products = [];
+          resetProductForm();
+          saveProducts();
+          closeModal('confirmModal');
+          renderCatalog();
+          showToast('Semua produk berhasil dihapus.', 'info');
+        }
+      }
+
+      function moveProduct(productId, direction) {
+        if (!state.isAdmin) return;
+        const idx = state.products.findIndex(function (p) {
+          return String(p.id) === String(productId);
+        });
+        if (idx === -1) return;
+
+        const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+        if (targetIdx < 0 || targetIdx >= state.products.length) return;
+
+        const temp = state.products[idx];
+        state.products[idx] = state.products[targetIdx];
+        state.products[targetIdx] = temp;
+
+        saveProducts();
+        renderCatalog();
+      }
+
+      function renderFilterBars() {
+        const total = state.products.length;
+        const tiktokCount = state.products.filter(function (p) {
+          return p.platform === 'TikTok Shop';
+        }).length;
+        const shopeeCount = state.products.filter(function (p) {
+          return p.platform === 'Shopee';
+        }).length;
+
+        $('countAll').textContent = total;
+        $('countTikTok').textContent = tiktokCount;
+        $('countShopee').textContent = shopeeCount;
+
+        const tabButtons = $('platformTabs').querySelectorAll('[data-action="filter-platform"]');
+        tabButtons.forEach(function (btn) {
+          const active = btn.getAttribute('data-platform') === state.filterPlatform;
+          if (active) {
+            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0 bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs';
+          } else {
+            btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+          }
+        });
+
+        const catMap = {};
+        state.products.forEach(function (p) {
+          const c = (p.category || '').trim();
+          if (c) catMap[c] = true;
+        });
+        const categories = Object.keys(catMap);
+
+        if (state.filterCategory !== 'Semua' && !catMap[state.filterCategory]) {
+          state.filterCategory = 'Semua';
+        }
+
+        if (categories.length > 0) {
+          $('categoryBar').classList.remove('hidden');
+          let html = '<button type="button" data-action="filter-category" data-category="Semua" class="px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer shrink-0 ' +
+            (state.filterCategory === 'Semua'
+              ? 'bg-rose-600 text-white'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700') +
+            '">Semua</button>';
+
+          categories.forEach(function (cat) {
+            const isSelected = state.filterCategory === cat;
+            html += '<button type="button" data-action="filter-category" data-category="' + escapeHtml(cat) + '" class="px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer shrink-0 ' +
+              (isSelected
+                ? 'bg-rose-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700') +
+              '">' + escapeHtml(cat) + '</button>';
+          });
+          $('categoryList').innerHTML = html;
+        } else {
+          $('categoryBar').classList.add('hidden');
+          $('categoryList').innerHTML = '';
+        }
+      }
+
+      function getFilteredAndSortedProducts() {
+        const query = state.searchQuery.trim().toLowerCase();
+
+        const filtered = state.products.filter(function (p) {
+          const matchPlatform = state.filterPlatform === 'Semua' || p.platform === state.filterPlatform;
+          const matchCat = state.filterCategory === 'Semua' || (p.category || '').trim() === state.filterCategory;
+          const matchSearch = !query ||
+            (p.title && p.title.toLowerCase().includes(query)) ||
+            (p.category && p.category.toLowerCase().includes(query)) ||
+            (p.desc && p.desc.toLowerCase().includes(query)) ||
+            (p.platform && p.platform.toLowerCase().includes(query));
+          return matchPlatform && matchCat && matchSearch;
+        });
+
+        if (state.sortBy === 'newest') {
+          return filtered.slice().sort(function (a, b) {
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+        }
+        if (state.sortBy === 'price-asc') {
+          return filtered.slice().sort(function (a, b) {
+            const pa = parseNumericPrice(a.price);
+            const pb = parseNumericPrice(b.price);
+            if (pa === null && pb === null) return 0;
+            if (pa === null) return 1;
+            if (pb === null) return -1;
+            return pa - pb;
+          });
+        }
+        if (state.sortBy === 'price-desc') {
+          return filtered.slice().sort(function (a, b) {
+            const pa = parseNumericPrice(a.price);
+            const pb = parseNumericPrice(b.price);
+            if (pa === null && pb === null) return 0;
+            if (pa === null) return 1;
+            if (pb === null) return -1;
+            return pb - pa;
+          });
+        }
+
+        return filtered;
+      }
+
+      function renderCatalog() {
+        renderFilterBars();
+
+        const list = getFilteredAndSortedProducts();
+        const isFiltered = state.filterPlatform !== 'Semua' || state.filterCategory !== 'Semua' || state.searchQuery.trim() !== '';
+
+        $('clearSearchBtn').classList.toggle('hidden', state.searchQuery.trim() === '');
+        $('resetFiltersBtn').classList.toggle('hidden', !isFiltered);
+        $('copyAllBtn').classList.toggle('hidden', list.length === 0);
+
+        $('resultsCounter').textContent = isFiltered
+          ? 'Menampilkan ' + list.length + ' dari ' + state.products.length + ' produk'
+          : 'Menampilkan ' + list.length + ' produk';
+
+        const grid = $('productGrid');
+        const empty = $('emptyState');
+
+        if (list.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          if (state.products.length === 0) {
+            $('emptyTitle').textContent = 'Katalog masih kosong';
+            $('emptyDesc').textContent = state.isAdmin
+              ? 'Gunakan form di atas untuk menambahkan link produk affiliate TikTok Shop atau Shopee kamu.'
+              : 'Belum ada produk affiliate yang ditampilkan saat ini.';
+            $('emptyAdminActions').classList.toggle('hidden', !state.isAdmin);
+          } else {
+            $('emptyTitle').textContent = 'Produk tidak ditemukan';
+            $('emptyDesc').textContent = 'Coba kata kunci lain atau klik Reset Filter untuk melihat semua produk.';
+            $('emptyAdminActions').classList.add('hidden');
+          }
+          return;
+        }
+
+        empty.classList.add('hidden');
+        const canReorder = state.isAdmin && !isFiltered && state.sortBy === 'custom';
+
+        grid.innerHTML = list.map(function (item, idx) {
+          const isTikTok = item.platform === 'TikTok Shop';
+          const fallbackImg = getFallbackThumbnail(item.platform);
+          const imgSrc = item.image && isValidUrl(item.image) ? item.image : fallbackImg;
+
+          const badgeHtml = isTikTok
+            ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-900 text-[#25F4EE] border border-slate-700"><span class="w-1.5 h-1.5 rounded-full bg-[#FE2C55]"></span>TikTok Shop</span>'
+            : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-[#FFF1EE] text-[#EE4D2D] border border-[#EE4D2D]/30"><span class="w-1.5 h-1.5 rounded-full bg-[#EE4D2D]"></span>Shopee</span>';
+
+          const buyBtnClass = isTikTok
+            ? 'bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900'
+            : 'bg-[#EE4D2D] hover:bg-[#D73211] text-white';
+
+          const adminControls = state.isAdmin
+            ? '<div class="pt-2.5 mt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-1.5">' +
+                '<div class="flex items-center gap-1">' +
+                  '<button type="button" data-action="move-up" data-id="' + escapeHtml(item.id) + '" ' + (canReorder && idx > 0 ? '' : 'disabled') + ' title="Geser Atas" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none cursor-pointer">' +
+                    '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" /></svg>' +
+                  '</button>' +
+                  '<button type="button" data-action="move-down" data-id="' + escapeHtml(item.id) + '" ' + (canReorder && idx < list.length - 1 ? '' : 'disabled') + ' title="Geser Bawah" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none cursor-pointer">' +
+                    '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>' +
+                  '</button>' +
+                '</div>' +
+                '<div class="flex items-center gap-1">' +
+                  '<button type="button" data-action="edit-product" data-id="' + escapeHtml(item.id) + '" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/70 transition cursor-pointer">Edit</button>' +
+                  '<button type="button" data-action="delete-product" data-id="' + escapeHtml(item.id) + '" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/70 transition cursor-pointer">Hapus</button>' +
+                '</div>' +
+              '</div>'
+            : '';
+
+          return (
+            '<article class="group bg-white/95 dark:bg-slate-900/95 rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col overflow-hidden animate-pop">' +
+              '<div class="relative aspect-[4/3] w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">' +
+                '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + escapeHtml(fallbackImg) + '\';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />' +
+                '<div class="absolute top-2.5 left-2.5">' + badgeHtml + '</div>' +
+                (item.category
+                  ? '<div class="absolute bottom-2.5 left-2.5"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 backdrop-blur-xs">' + escapeHtml(item.category) + '</span></div>'
+                  : '') +
+              '</div>' +
+              '<div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3">' +
+                '<div class="space-y-1.5">' +
+                  '<h3 class="font-bold text-xs sm:text-sm leading-snug text-slate-900 dark:text-white line-clamp-2">' + escapeHtml(item.title) + '</h3>' +
+                  (item.price ? '<p class="text-xs sm:text-sm font-extrabold text-rose-600 dark:text-rose-400">' + escapeHtml(item.price) + '</p>' : '') +
+                  (item.desc ? '<p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">' + escapeHtml(item.desc) + '</p>' : '') +
+                '</div>' +
+                '<div class="space-y-1.5 pt-1">' +
+                  '<div class="flex items-center gap-1.5 sm:gap-2">' +
+                    '<a href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener noreferrer sponsored" class="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition ' + buyBtnClass + '">' +
+                      '<span>Beli Sekarang</span>' +
+                      '<svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>' +
+                    '</a>' +
+                    '<button type="button" data-action="copy-link" data-url="' + escapeHtml(item.url) + '" title="Salin Link Affiliate" class="inline-flex items-center justify-center p-2 sm:px-3 sm:py-2.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700 transition cursor-pointer shrink-0">' +
+                      '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>' +
+                    '</button>' +
+                  '</div>' +
+                  adminControls +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function exportJsonBackup() {
+        try {
+          const payload = {
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            profile: {
+              storeName: state.profile.storeName,
+              storeBio: state.profile.storeBio,
+              storeAvatar: state.profile.storeAvatar
+            },
+            products: state.products
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'backup-katalog-affiliate-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast('File backup JSON berhasil diunduh!', 'success');
+        } catch (e) {
+          showToast('Gagal mengekspor JSON.', 'error');
+        }
+      }
+
+      function importJsonBackup(file) {
+        if (!file || !state.isAdmin) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.products) ? parsed.products : null);
+            if (!rawList) {
+              showToast('Format JSON tidak valid.', 'error');
+              return;
+            }
+            const sanitized = rawList
+              .filter(function (p) {
+                return p && typeof p.title === 'string' && typeof p.url === 'string';
+              })
+              .map(function (p, i) {
+                return {
+                  id: p.id || ('imp-' + Date.now() + '-' + i),
+                  title: p.title.trim(),
+                  platform: p.platform === 'Shopee' ? 'Shopee' : 'TikTok Shop',
+                  url: normalizeUrl(p.url),
+                  category: (p.category || '').trim(),
+                  price: (p.price || '').trim(),
+                  desc: (p.desc || p.note || '').trim(),
+                  image: p.image ? normalizeUrl(p.image) : '',
+                  createdAt: p.createdAt || Date.now() - i * 1000
+                };
+              });
+
+            state.products = sanitized;
+            if (parsed.profile && typeof parsed.profile === 'object') {
+              if (parsed.profile.storeName) state.profile.storeName = String(parsed.profile.storeName);
+              if (typeof parsed.profile.storeBio === 'string') state.profile.storeBio = parsed.profile.storeBio;
+              if (typeof parsed.profile.storeAvatar === 'string') state.profile.storeAvatar = parsed.profile.storeAvatar;
+              saveProfile();
+            }
+            saveProducts();
+            syncHeaderAndMode();
+            closeModal('settingsModal');
+            showToast('Berhasil mengimpor ' + sanitized.length + ' produk!', 'success');
+          } catch (e) {
+            showToast('File JSON rusak atau tidak dapat dibaca.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function copyShareableCatalogLink() {
+        const baseUrl = window.location.href.split('#')[0];
+        const encoded = encodeCatalogHash();
+        if (!encoded) {
+          copyText(baseUrl, 'Link katalog berhasil disalin!');
+          return;
+        }
+        const shareUrl = baseUrl + '#data=' + encoded;
+        copyText(shareUrl, 'Link katalog berhasil disalin! Siap dibagikan ke pengunjung.');
+      }
+
+      function handleToggleAdminMode() {
+        if (state.isSharedReadOnly) return;
+        if (state.isAdmin) {
+          state.isAdmin = false;
+          if (window.location.hash === '#admin') {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+          syncHeaderAndMode();
+          showToast('Keluar dari Mode Admin.', 'info');
+        } else {
+          $('pinInput').value = '';
+          $('pinInput').type = 'password';
+          $('togglePinViewBtn').textContent = 'Tampilkan PIN';
+          $('pinErrorText').classList.add('hidden');
+          openModal('pinModal');
+          setTimeout(function () {
+            $('pinInput').focus();
+          }, 50);
+        }
+      }
+
+      // Gallery Profile & Background Reader (Single Clean Instance)
+      function initGalleryPickers() {
+        const profilInput = $('inputFotoProfilGaleri');
+        const latarInput = $('inputLatarGaleri');
+        const profilImg = $('avatarProfilHeader');
+
+        const pasangProfil = function (src) {
+          if (!profilImg || !src) return;
+          profilImg.src = src;
+          profilImg.classList.remove('hidden');
+        };
+
+        const pasangLatar = function (src) {
+          if (!src) return;
+          document.body.style.backgroundImage = 'url("' + src + '")';
+          document.body.style.backgroundSize = 'cover';
+          document.body.style.backgroundPosition = 'center';
+          document.body.style.backgroundAttachment = 'fixed';
+        };
+
+        const ikatGaleri = function (inputEl, storageKey, terapkanFn, labelSukses) {
+          if (!inputEl) return;
+          inputEl.addEventListener('change', function (event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function () {
+              const hasilDataUrl = reader.result;
+              try {
+                localStorage.setItem(storageKey, hasilDataUrl);
+              } catch (err) {
+                showToast('Ukuran file terlalu besar untuk disimpan permanen di browser.', 'info');
+              }
+              terapkanFn(hasilDataUrl);
+              showToast(labelSukses, 'success');
+            };
+            reader.readAsDataURL(file);
+          });
+        };
+
+        ikatGaleri(profilInput, STORAGE_KEYS.GALLERY_PROFILE, pasangProfil, 'Foto profil dari galeri diterapkan!');
+        ikatGaleri(latarInput, STORAGE_KEYS.GALLERY_BG, pasangLatar, 'Latar belakang dari galeri diterapkan!');
+
+        try {
+          pasangProfil(localStorage.getItem(STORAGE_KEYS.GALLERY_PROFILE));
+          pasangLatar(localStorage.getItem(STORAGE_KEYS.GALLERY_BG));
+        } catch (err) {}
+      }
+
+      function setupEventDelegation() {
+        document.body.addEventListener('click', function (e) {
+          if (e.target.id === 'pinModal' || e.target.id === 'settingsModal' || e.target.id === 'confirmModal') {
+            closeModal(e.target.id);
+            return;
+          }
+
+          const trigger = e.target.closest('[data-action]');
+          if (!trigger) return;
+
+          const action = trigger.getAttribute('data-action');
+
+          switch (action) {
+            case 'toggle-theme': {
+              const isDark = document.documentElement.classList.contains('dark');
+              applyTheme(!isDark);
+              break;
+            }
+            case 'toggle-admin': {
+              handleToggleAdminMode();
+              break;
+            }
+            case 'lock-admin': {
+              if (state.isAdmin) handleToggleAdminMode();
+              break;
+            }
+            case 'close-modal': {
+              const targetModal = trigger.getAttribute('data-modal');
+              if (targetModal) closeModal(targetModal);
+              break;
+            }
+            case 'toggle-pin-visibility': {
+              const input = $('pinInput');
+              const isHidden = input.type === 'password';
+              input.type = isHidden ? 'text' : 'password';
+              trigger.textContent = isHidden ? 'Sembunyikan PIN' : 'Tampilkan PIN';
+              input.focus();
+              break;
+            }
+            case 'share-catalog-link': {
+              copyShareableCatalogLink();
+              break;
+            }
+            case 'exit-shared-view': {
+              history.replaceState(null, '', window.location.pathname + window.location.search);
+              loadData();
+              syncHeaderAndMode();
+              showToast('Kembali ke katalog lokal perangkat ini.', 'info');
+              break;
+            }
+            case 'open-settings': {
+              if (!state.isAdmin) return;
+              $('settingStoreName').value = state.profile.storeName || '';
+              $('settingStoreBio').value = state.profile.storeBio || '';
+              $('settingStoreAvatar').value = state.profile.storeAvatar || '';
+              $('settingNewPin').value = '';
+              openModal('settingsModal');
+              break;
+            }
+            case 'export-json': {
+              exportJsonBackup();
+              break;
+            }
+            case 'restore-sample': {
+              if (!state.isAdmin) return;
+              state.products = SAMPLE_PRODUCTS.slice();
+              saveProducts();
+              renderCatalog();
+              closeModal('settingsModal');
+              showToast('Contoh produk awal berhasil dimuat.', 'info');
+              break;
+            }
+            case 'cancel-edit': {
+              resetProductForm();
+              break;
+            }
+            case 'edit-product': {
+              startEditProduct(trigger.getAttribute('data-id'));
+              break;
+            }
+            case 'delete-product': {
+              requestDeleteOne(trigger.getAttribute('data-id'));
+              break;
+            }
+            case 'confirm-delete-all': {
+              requestDeleteAll();
+              break;
+            }
+            case 'execute-confirm': {
+              executeConfirmedAction();
+              break;
+            }
+            case 'move-up': {
+              moveProduct(trigger.getAttribute('data-id'), 'up');
+              break;
+            }
+            case 'move-down': {
+              moveProduct(trigger.getAttribute('data-id'), 'down');
+              break;
+            }
+            case 'copy-link': {
+              const url = trigger.getAttribute('data-url');
+              if (url) copyText(url, 'Link produk affiliate disalin!');
+              break;
+            }
+            case 'copy-all-products': {
+              copyAllFilteredProducts();
+              break;
+            }
+            case 'copy-page-html': {
+              copyFullPageHtml();
+              break;
+            }
+            case 'filter-platform': {
+              state.filterPlatform = trigger.getAttribute('data-platform') || 'Semua';
+              renderCatalog();
+              break;
+            }
+            case 'filter-category': {
+              state.filterCategory = trigger.getAttribute('data-category') || 'Semua';
+              renderCatalog();
+              break;
+            }
+            case 'clear-search': {
+              state.searchQuery = '';
+              $('searchInput').value = '';
+              renderCatalog();
+              $('searchInput').focus();
+              break;
+            }
+            case 'reset-filters': {
+              state.filterPlatform = 'Semua';
+              state.filterCategory = 'Semua';
+              state.searchQuery = '';
+              state.sortBy = 'custom';
+              $('searchInput').value = '';
+              $('sortSelect').value = 'custom';
+              renderCatalog();
+              break;
+            }
+          }
+        });
+
+        $('productForm').addEventListener('submit', handleProductFormSubmit);
+        $('inputImage').addEventListener('input', updateFormImagePreview);
+
+        $('pinForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const entered = $('pinInput').value.trim();
+          const validPin = state.profile.adminPin || DEFAULT_PROFILE.adminPin;
+          if (entered === validPin) {
+            state.isAdmin = true;
+            closeModal('pinModal');
+            syncHeaderAndMode();
+            showToast('Mode Admin aktif! Kamu bisa mengelola katalog sekarang.', 'success');
+          } else {
+            $('pinErrorText').classList.remove('hidden');
+            $('pinInput').select();
+          }
+        });
+
+        $('settingsForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!state.isAdmin) return;
+
+          const newName = $('settingStoreName').value.trim();
+          const newBio = $('settingStoreBio').value.trim();
+          const rawAvatar = $('settingStoreAvatar').value.trim();
+          const newAvatar = rawAvatar ? normalizeUrl(rawAvatar) : '';
+          const newPin = $('settingNewPin').value.trim();
+
+          if (!newName) {
+            showToast('Nama toko wajib diisi.', 'error');
+            return;
+          }
+          if (newAvatar && !isValidUrl(newAvatar)) {
+            showToast('URL avatar tidak valid.', 'error');
+            return;
+          }
+          if (newPin && newPin.length < 4) {
+            showToast('PIN baru minimal 4 karakter.', 'error');
+            return;
+          }
+
+          state.profile.storeName = newName;
+          state.profile.storeBio = newBio;
+          state.profile.storeAvatar = newAvatar;
+          if (newPin) {
+            state.profile.adminPin = newPin;
+          }
+
+          saveProfile();
+          syncHeaderAndMode();
+          closeModal('settingsModal');
+          showToast('Pengaturan toko berhasil disimpan!', 'success');
+        });
+
+        $('importJsonFile').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            importJsonBackup(file);
+            e.target.value = '';
+          }
+        });
+
+        $('searchInput').addEventListener('input', function (e) {
+          state.searchQuery = e.target.value;
+          renderCatalog();
+        });
+
+        $('sortSelect').addEventListener('change', function (e) {
+          state.sortBy = e.target.value;
+          renderCatalog();
+        });
+
+        document.addEventListener('keydown', function (e) {
+          const key = (e.key || '').toLowerCase();
+          if (e.altKey && !e.ctrlKey && !e.metaKey && key === 'a') {
+            e.preventDefault();
+            if (!state.isAdmin && !state.isSharedReadOnly) {
+              handleToggleAdminMode();
+            }
+          } else if (e.key === 'Escape') {
+            closeModal('pinModal');
+            closeModal('settingsModal');
+            closeModal('confirmModal');
+          }
+        });
+
+        window.addEventListener('hashchange', function () {
+          if (window.location.hash.startsWith('#data=')) {
+            loadData();
+            syncHeaderAndMode();
+          } else if (window.location.hash === '#admin' && !state.isAdmin && !state.isSharedReadOnly) {
+            handleToggleAdminMode();
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        initTheme();
+        loadData();
+        setupEventDelegation();
+        initGalleryPickers();
+        syncHeaderAndMode();
+
+        if (window.location.hash === '#admin' && !state.isAdmin && !state.isSharedReadOnly) {
+          handleToggleAdminMode();
+        }
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      const profilInput = document.getElementById('inputFotoProfilGaleri');
+      const latarInput = document.getElementById('inputLatarGaleri');
+      const storeAvatarImg = document.getElementById('storeAvatarImg');
+      const storeAvatarFallback = document.getElementById('storeAvatarFallback');
+
+      function pasangProfilGaleri(src) {
+        if (!src) return;
+        if (storeAvatarImg) {
+          storeAvatarImg.src = src;
+          storeAvatarImg.classList.remove('hidden');
+        }
+        if (storeAvatarFallback) {
+          storeAvatarFallback.classList.add('hidden');
+        }
+      }
+
+      function pasangLatarGaleri(src) {
+        if (!src) return;
+        document.body.style.backgroundImage = 'url("' + src + '")';
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.backgroundAttachment = 'fixed';
+      }
+
+      function ikatInputGaleri(inputEl, storageKey, terapkanFn) {
+        if (!inputEl) return;
+        inputEl.addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = function () {
+            const dataUrl = reader.result;
+            try {
+              localStorage.setItem(storageKey, dataUrl);
+            } catch (err) {}
+            terapkanFn(dataUrl);
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      ikatInputGaleri(profilInput, 'profil_galeri_katalog', pasangProfilGaleri);
+      ikatInputGaleri(latarInput, 'latar_galeri_katalog', pasangLatarGaleri);
+
+      try {
+        pasangProfilGaleri(localStorage.getItem('profil_galeri_katalog'));
+        pasangLatarGaleri(localStorage.getItem('latar_galeri_katalog'));
+      } catch (err) {}
+    })();
+  </script>
+<script>
+    (function () {
+      function terapkanProfilKeAvatarAsli() {
+        try {
+          const profil = localStorage.getItem("profil_galeri_katalog");
+          const latar = localStorage.getItem("latar_galeri_katalog");
+
+          if (latar) {
+            document.body.style.backgroundImage = 'url("' + latar + '")';
+            document.body.style.backgroundSize = "cover";
+            document.body.style.backgroundPosition = "center";
+            document.body.style.backgroundAttachment = "fixed";
+          }
+
+          if (!profil) return;
+
+          const imgEl = document.getElementById("storeAvatarImg");
+          const fallbackEl = document.getElementById("storeAvatarFallback");
+          const wadahAvatar = imgEl ? imgEl.parentElement : null;
+
+          if (wadahAvatar) {
+            wadahAvatar.style.width = "44px";
+            wadahAvatar.style.height = "44px";
+            wadahAvatar.style.minWidth = "44px";
+            wadahAvatar.style.maxWidth = "44px";
+            wadahAvatar.style.flexShrink = "0";
+            wadahAvatar.style.overflow = "hidden";
+          }
+
+          if (imgEl) {
+            imgEl.src = profil;
+            imgEl.classList.remove("hidden");
+            imgEl.style.display = "block";
+            imgEl.style.width = "100%";
+            imgEl.style.height = "100%";
+            imgEl.style.maxWidth = "100%";
+            imgEl.style.objectFit = "cover";
+          }
+
+          if (fallbackEl) {
+            fallbackEl.classList.add("hidden");
+            fallbackEl.style.display = "none";
+          }
+        } catch (err) {}
+      }
+
+      document.addEventListener("DOMContentLoaded", terapkanProfilKeAvatarAsli);
+      window.addEventListener("load", function () {
+        terapkanProfilKeAvatarAsli();
+        setTimeout(terapkanProfilKeAvatarAsli, 200);
+        setTimeout(terapkanProfilKeAvatarAsli, 600);
+      });
+
+      document.addEventListener("click", function () {
+        setTimeout(terapkanProfilKeAvatarAsli, 120);
+      });
+    })();
+  </script>
+</body>
+</html>
