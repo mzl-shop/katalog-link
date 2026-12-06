@@ -113,8 +113,6 @@
 
       <!-- Header Actions -->
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Foto Profil Galeri Preview (muncul bila dipilih dari galeri) ---
-
         <!-- Theme Toggle -->
         <button
           type="button"
@@ -155,7 +153,6 @@
 
     <!-- ADMIN PANEL (Hidden in Viewer Mode) -->
     <section id="adminPanel" class="hidden rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-400/80 dark:border-amber-500/50 shadow-sm overflow-hidden animate-pop">
-      <!-- Admin Top Bar -->
       <div class="bg-gradient-to-r from-amber-50 via-orange-50/70 to-rose-50/60 dark:from-amber-950/50 dark:via-slate-900 dark:to-rose-950/30 px-5 sm:px-6 py-4 border-b border-amber-200/70 dark:border-amber-800/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
         <div class="flex items-start sm:items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -174,7 +171,6 @@
           </div>
         </div>
 
-        <!-- Admin Quick Tools -->
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -213,7 +209,7 @@
         </div>
       </div>
 
-      <!-- Gallery Profile & Background Picker (Inside Admin Panel) -->
+      <!-- Gallery Profile & Background Picker -->
       <div class="px-5 sm:px-6 pt-5">
         <div id="galeriKatalogBar" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-800/70 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -252,7 +248,6 @@
         <form id="productForm" class="grid grid-cols-1 md:grid-cols-12 gap-4">
           <input type="hidden" id="editingProductId" value="" />
 
-          <!-- Nama Produk -->
           <div class="md:col-span-6">
             <label for="inputTitle" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Nama Produk <span class="text-rose-500">*</span>
@@ -266,7 +261,6 @@
             />
           </div>
 
-          <!-- Platform -->
           <div class="md:col-span-3">
             <label for="inputPlatform" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Platform <span class="text-rose-500">*</span>
@@ -281,7 +275,6 @@
             </select>
           </div>
 
-          <!-- Kategori -->
           <div class="md:col-span-3">
             <label for="inputCategory" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Kategori
@@ -303,7 +296,6 @@
             </datalist>
           </div>
 
-          <!-- Link Affiliate -->
           <div class="md:col-span-8">
             <label for="inputUrl" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               URL Link Affiliate <span class="text-rose-500">*</span>
@@ -317,7 +309,6 @@
             />
           </div>
 
-          <!-- Harga / Label Promo -->
           <div class="md:col-span-4">
             <label for="inputPrice" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Harga / Label Promo (Opsional)
@@ -330,38 +321,37 @@
             />
           </div>
 
-        <!-- URL Gambar + Preview -->
-<div class="md:col-span-7">
-  <label for="inputImage" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-    URL Gambar Produk (Opsional)
-  </label>
-  <div class="flex items-center gap-3">
-    <input
-      id="inputImage"
-      type="text"
-      placeholder="https://... (kosongkan untuk thumbnail otomatis)"
-      class="flex-1 px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
-    />
-    <input
-      id="produkImageFile"
-      type="file"
-      accept="image/*"
-      class="hidden"
-    />
-    <div class="w-11 h-11 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 flex items-center justify-center">
-      <img
-        id="formImagePreview"
-        src=""
-        alt="Preview"
-        class="w-full h-full object-cover hidden"
-      />
-      <svg id="formImagePlaceholder" class="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-    </div>
-  </div>
-</div>
-          <!-- Deskripsi Singkat -->
+          <div class="md:col-span-7">
+            <label for="inputImage" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              URL Gambar Produk (Opsional)
+            </label>
+            <div class="flex items-center gap-3">
+              <input
+                id="inputImage"
+                type="text"
+                placeholder="https://... atau klik preview untuk pilih dari galeri"
+                class="flex-1 px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+              />
+              <input
+                id="produkImageFile"
+                type="file"
+                accept="image/*"
+                class="hidden"
+              />
+              <div id="produkImagePreviewBox" class="w-11 h-11 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 flex items-center justify-center cursor-pointer" title="Klik untuk pilih gambar dari galeri">
+                <img
+                  id="formImagePreview"
+                  src=""
+                  alt="Preview"
+                  class="w-full h-full object-cover hidden"
+                />
+                <svg id="formImagePlaceholder" class="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
           <div class="md:col-span-5">
             <label for="inputDesc" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Catatan / Deskripsi Singkat (Opsional)
@@ -374,7 +364,6 @@
             />
           </div>
 
-          <!-- Submit Button -->
           <div class="md:col-span-12 flex items-center justify-end pt-1">
             <button
               type="submit"
@@ -393,7 +382,6 @@
     <!-- Search, Platform Filter, Sort & Category Controls -->
     <section class="bg-white/95 dark:bg-slate-900/95 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-        <!-- Platform Tabs -->
         <div id="platformTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
           <button
             type="button"
@@ -427,7 +415,6 @@
           </button>
         </div>
 
-        <!-- Search & Sort Controls -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <div class="relative flex-1 sm:w-64">
             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -465,7 +452,6 @@
         </div>
       </div>
 
-      <!-- Dynamic Category Chips -->
       <div id="categoryBar" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-slate-100 dark:border-slate-800">
         <span class="text-xs font-medium text-slate-400 shrink-0">Kategori:</span>
         <div id="categoryList" class="flex items-center gap-1.5"></div>
@@ -498,7 +484,7 @@
       </div>
     </div>
 
-    <!-- Product Grid (2 columns on mobile, 3 on tablet, 4 on desktop) -->
+    <!-- Product Grid -->
     <section id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5"></section>
 
     <!-- Empty State -->
@@ -524,6 +510,31 @@
         </button>
       </div>
     </div>
+
+    <!-- GitHub produk.json Publisher Box -->
+    <section class="rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Publikasi Langsung ke GitHub (produk.json)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Menyimpan item baru langsung ke file <code>produk.json</code> di repository.</p>
+        </div>
+        <button type="button" id="btnToggleAdmin" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 cursor-pointer">
+          + Mode Publish GitHub
+        </button>
+      </div>
+
+      <form id="formAdminProduk" class="hidden flex-col gap-2.5 pt-2">
+        <input type="text" id="inputNama" placeholder="Nama produk" required class="px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        <input type="text" id="inputHarga" placeholder="Harga (misal: Rp45.000)" required class="px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        <input type="url" id="inputLink" placeholder="Link produk (https://...)" required class="px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        <input type="url" id="inputFoto" placeholder="Link gambar produk (opsional)" class="px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        <input type="password" id="inputToken" placeholder="Tempel GitHub Token (ghp_...)" required class="px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+          Simpan &amp; Publikasikan
+        </button>
+        <small id="statusAdmin" class="text-xs text-slate-600 dark:text-slate-400"></small>
+      </form>
+    </section>
 
   </main>
 
@@ -681,7 +692,6 @@
           />
         </div>
 
-        <!-- Backup & Restore Section -->
         <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
           <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Backup &amp; Pemulihan Data</p>
           <div class="flex flex-wrap items-center gap-2">
@@ -729,7 +739,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: Custom Confirmation Modal (Single Delete or Delete All) -->
+  <!-- MODAL 3: Custom Confirmation Modal -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
     <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 animate-pop">
       <div class="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center">
@@ -771,6 +781,13 @@
         THEME: 'aff_catalog_theme_v2',
         GALLERY_PROFILE: 'profil_galeri_katalog',
         GALLERY_BG: 'latar_galeri_katalog'
+      };
+
+      const GITHUB_CFG = {
+        owner: 'mzl-shop',
+        repo: 'katalog-link',
+        file: 'produk.json',
+        branch: 'main'
       };
 
       const DEFAULT_PROFILE = {
@@ -816,7 +833,6 @@
         }
       ];
 
-      // Centralized State
       const state = {
         products: [],
         profile: { ...DEFAULT_PROFILE },
@@ -928,23 +944,16 @@
           return;
         }
 
-        const header = (state.profile.storeName || 'Katalog Produk Affiliate') + '\n' + '====================================\n\n';
+        const header = (state.profile.storeName || 'Katalog Produk Affiliate') + '\n====================================\n\n';
         const lines = list.map(function (item, index) {
-          const parts = [
-            (index + 1) + '. ' + item.title + ' [' + item.platform + ']'
-          ];
-          if (item.price) {
-            parts.push('   Harga: ' + item.price);
-          }
-          if (item.category) {
-            parts.push('   Kategori: ' + item.category);
-          }
+          const parts = [(index + 1) + '. ' + item.title + ' [' + item.platform + ']'];
+          if (item.price) parts.push('   Harga: ' + item.price);
+          if (item.category) parts.push('   Kategori: ' + item.category);
           parts.push('   Link: ' + item.url);
           return parts.join('\n');
         });
 
-        const formatted = header + lines.join('\n\n');
-        copyText(formatted, 'Menyalin ' + list.length + ' produk & link affiliate!');
+        copyText(header + lines.join('\n\n'), 'Menyalin ' + list.length + ' produk & link affiliate!');
       }
 
       function copyFullPageHtml() {
@@ -976,8 +985,7 @@
           for (let i = 0; i < bytes.length; i++) {
             binary += String.fromCharCode(bytes[i]);
           }
-          const base64 = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-          return base64;
+          return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         } catch (e) {
           return '';
         }
@@ -1075,6 +1083,45 @@
         }
       }
 
+      async function mergeRemoteGithubProducts() {
+        if (state.isSharedReadOnly) return;
+        try {
+          const url = `https://raw.githubusercontent.com/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/${GITHUB_CFG.branch}/${GITHUB_CFG.file}?t=${Date.now()}`;
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const dataProduk = await res.json();
+          if (!Array.isArray(dataProduk) || dataProduk.length === 0) return;
+
+          const existingUrls = new Set(state.products.map(function (p) { return p.url; }));
+          const mapped = dataProduk
+            .filter(function (item) { return item && (item.nama || item.title) && (item.link || item.url); })
+            .map(function (item, idx) {
+              const link = normalizeUrl(item.link || item.url);
+              const rawPlatform = String(item.platform || '').toLowerCase();
+              const platform = rawPlatform.includes('shopee') || link.includes('shopee') ? 'Shopee' : 'TikTok Shop';
+              return {
+                id: 'gh-' + idx + '-' + String(item.nama || item.title).slice(0, 12),
+                title: String(item.nama || item.title).trim(),
+                platform: platform,
+                url: link,
+                category: String(item.kategori || item.category || 'GitHub').trim(),
+                price: String(item.harga || item.price || '').trim(),
+                desc: String(item.deskripsi || item.desc || '').trim(),
+                image: item.foto || item.image ? normalizeUrl(item.foto || item.image) : '',
+                createdAt: Date.now() + 100000 - idx * 1000
+              };
+            })
+            .filter(function (item) { return !existingUrls.has(item.url); });
+
+          if (mapped.length > 0) {
+            state.products = mapped.concat(state.products);
+            renderCatalog();
+          }
+        } catch (err) {
+          // Abaikan jika file produk.json belum ada atau jaringan offline
+        }
+      }
+
       function initTheme() {
         let dark = false;
         try {
@@ -1123,8 +1170,13 @@
 
         const avatarImg = $('storeAvatarImg');
         const avatarFallback = $('storeAvatarFallback');
-        if (state.profile.storeAvatar && isValidUrl(state.profile.storeAvatar)) {
-          avatarImg.src = state.profile.storeAvatar;
+        const galleryAvatar = (() => {
+          try { return localStorage.getItem(STORAGE_KEYS.GALLERY_PROFILE) || ''; } catch (e) { return ''; }
+        })();
+        const activeAvatar = galleryAvatar || (state.profile.storeAvatar && isValidUrl(state.profile.storeAvatar) ? state.profile.storeAvatar : '');
+
+        if (activeAvatar) {
+          avatarImg.src = activeAvatar;
           avatarImg.classList.remove('hidden');
           avatarFallback.classList.add('hidden');
           avatarImg.onerror = function () {
@@ -1164,12 +1216,14 @@
       }
 
       function updateFormImagePreview() {
-        const rawUrl = normalizeUrl($('inputImage').value);
+        const rawValue = $('inputImage').value.trim();
+        const isDataUrl = /^data:image\//i.test(rawValue);
+        const normalizedUrl = isDataUrl ? rawValue : normalizeUrl(rawValue);
         const img = $('formImagePreview');
         const placeholder = $('formImagePlaceholder');
 
-        if (rawUrl && isValidUrl(rawUrl)) {
-          img.src = rawUrl;
+        if (normalizedUrl && (isDataUrl || isValidUrl(normalizedUrl))) {
+          img.src = normalizedUrl;
           img.classList.remove('hidden');
           placeholder.classList.add('hidden');
           img.onerror = function () {
@@ -1177,6 +1231,7 @@
             placeholder.classList.remove('hidden');
           };
         } else {
+          img.removeAttribute('src');
           img.classList.add('hidden');
           placeholder.classList.remove('hidden');
         }
@@ -1226,7 +1281,8 @@
         const normalizedLink = normalizeUrl($('inputUrl').value);
         const price = $('inputPrice').value.trim();
         const rawImage = $('inputImage').value.trim();
-        const normalizedImage = rawImage ? normalizeUrl(rawImage) : '';
+        const isDataImage = /^data:image\//i.test(rawImage);
+        const normalizedImage = rawImage ? (isDataImage ? rawImage : normalizeUrl(rawImage)) : '';
         const desc = $('inputDesc').value.trim();
         const editingId = $('editingProductId').value.trim();
 
@@ -1238,7 +1294,7 @@
           showToast('Masukkan URL link affiliate yang valid.', 'error');
           return;
         }
-        if (normalizedImage && !isValidUrl(normalizedImage)) {
+        if (normalizedImage && !isDataImage && !isValidUrl(normalizedImage)) {
           showToast('URL gambar tidak valid.', 'error');
           return;
         }
@@ -1491,7 +1547,8 @@
         grid.innerHTML = list.map(function (item, idx) {
           const isTikTok = item.platform === 'TikTok Shop';
           const fallbackImg = getFallbackThumbnail(item.platform);
-          const imgSrc = item.image && isValidUrl(item.image) ? item.image : fallbackImg;
+          const isDataImg = item.image && /^data:image\//i.test(item.image);
+          const imgSrc = item.image && (isDataImg || isValidUrl(item.image)) ? item.image : fallbackImg;
 
           const badgeHtml = isTikTok
             ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-900 text-[#25F4EE] border border-slate-700"><span class="w-1.5 h-1.5 rounded-full bg-[#FE2C55]"></span>TikTok Shop</span>'
@@ -1632,8 +1689,7 @@
           copyText(baseUrl, 'Link katalog berhasil disalin!');
           return;
         }
-        const shareUrl = baseUrl + '#data=' + encoded;
-        copyText(shareUrl, 'Link katalog berhasil disalin! Siap dibagikan ke pengunjung.');
+        copyText(baseUrl + '#data=' + encoded, 'Link katalog berhasil disalin! Siap dibagikan ke pengunjung.');
       }
 
       function handleToggleAdminMode() {
@@ -1657,54 +1713,137 @@
         }
       }
 
-      // Gallery Profile & Background Reader (Single Clean Instance)
-      function initGalleryPickers() {
+      function applyBackgroundImage(src) {
+        if (!src) return;
+        document.body.style.backgroundImage = 'url("' + src + '")';
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.backgroundAttachment = 'fixed';
+      }
+
+      function initGalleryAndImagePickers() {
         const profilInput = $('inputFotoProfilGaleri');
         const latarInput = $('inputLatarGaleri');
-        const profilImg = $('avatarProfilHeader');
+        const fileInput = $('produkImageFile');
+        const previewBox = $('produkImagePreviewBox');
 
-        const pasangProfil = function (src) {
-          if (!profilImg || !src) return;
-          profilImg.src = src;
-          profilImg.classList.remove('hidden');
-        };
-
-        const pasangLatar = function (src) {
-          if (!src) return;
-          document.body.style.backgroundImage = 'url("' + src + '")';
-          document.body.style.backgroundSize = 'cover';
-          document.body.style.backgroundPosition = 'center';
-          document.body.style.backgroundAttachment = 'fixed';
-        };
-
-        const ikatGaleri = function (inputEl, storageKey, terapkanFn, labelSukses) {
-          if (!inputEl) return;
-          inputEl.addEventListener('change', function (event) {
+        if (profilInput) {
+          profilInput.addEventListener('change', function (event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function () {
-              const hasilDataUrl = reader.result;
-              try {
-                localStorage.setItem(storageKey, hasilDataUrl);
-              } catch (err) {
-                showToast('Ukuran file terlalu besar untuk disimpan permanen di browser.', 'info');
-              }
-              terapkanFn(hasilDataUrl);
-              showToast(labelSukses, 'success');
+              const dataUrl = reader.result;
+              try { localStorage.setItem(STORAGE_KEYS.GALLERY_PROFILE, dataUrl); } catch (err) {}
+              syncHeaderAndMode();
+              showToast('Foto profil dari galeri diterapkan!', 'success');
             };
             reader.readAsDataURL(file);
           });
-        };
+        }
 
-        ikatGaleri(profilInput, STORAGE_KEYS.GALLERY_PROFILE, pasangProfil, 'Foto profil dari galeri diterapkan!');
-        ikatGaleri(latarInput, STORAGE_KEYS.GALLERY_BG, pasangLatar, 'Latar belakang dari galeri diterapkan!');
+        if (latarInput) {
+          latarInput.addEventListener('change', function (event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function () {
+              const dataUrl = reader.result;
+              try { localStorage.setItem(STORAGE_KEYS.GALLERY_BG, dataUrl); } catch (err) {}
+              applyBackgroundImage(dataUrl);
+              showToast('Latar belakang dari galeri diterapkan!', 'success');
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        if (previewBox && fileInput) {
+          previewBox.addEventListener('click', function () {
+            fileInput.click();
+          });
+
+          fileInput.addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              $('inputImage').value = e.target.result;
+              updateFormImagePreview();
+            };
+            reader.readAsDataURL(file);
+          });
+        }
 
         try {
-          pasangProfil(localStorage.getItem(STORAGE_KEYS.GALLERY_PROFILE));
-          pasangLatar(localStorage.getItem(STORAGE_KEYS.GALLERY_BG));
+          applyBackgroundImage(localStorage.getItem(STORAGE_KEYS.GALLERY_BG));
         } catch (err) {}
+      }
+
+      function initGithubPublisher() {
+        const btnToggle = $('btnToggleAdmin');
+        const formAdmin = $('formAdminProduk');
+        const statusAdmin = $('statusAdmin');
+
+        btnToggle?.addEventListener('click', function () {
+          if (!formAdmin) return;
+          const isHidden = formAdmin.classList.contains('hidden');
+          formAdmin.classList.toggle('hidden', !isHidden);
+          formAdmin.classList.toggle('flex', isHidden);
+        });
+
+        formAdmin?.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const token = ($('inputToken')?.value || '').trim();
+          const itemBaru = {
+            nama: ($('inputNama')?.value || '').trim(),
+            harga: ($('inputHarga')?.value || '').trim(),
+            link: ($('inputLink')?.value || '').trim(),
+            foto: ($('inputFoto')?.value || '').trim()
+          };
+
+          if (statusAdmin) statusAdmin.textContent = 'Menyimpan ke GitHub...';
+
+          const apiEndpoint = `https://api.github.com/repos/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/contents/${GITHUB_CFG.file}?ref=${GITHUB_CFG.branch}`;
+          const headers = {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json'
+          };
+
+          try {
+            const cekFile = await fetch(apiEndpoint, { headers });
+            if (!cekFile.ok) throw new Error('Cek token, nama repo, atau branch');
+            const infoFile = await cekFile.json();
+
+            const isiLama = JSON.parse(atob(infoFile.content.replace(/\n/g, '')));
+            isiLama.unshift(itemBaru);
+
+            const kontenBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(isiLama, null, 2))));
+            const simpan = await fetch(
+              `https://api.github.com/repos/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/contents/${GITHUB_CFG.file}`,
+              {
+                method: 'PUT',
+                headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
+                body: JSON.stringify({
+                  message: `Tambah produk: ${itemBaru.nama}`,
+                  content: kontenBase64,
+                  sha: infoFile.sha,
+                  branch: GITHUB_CFG.branch
+                })
+              }
+            );
+
+            if (!simpan.ok) throw new Error('Gagal mengupdate produk.json');
+
+            if (statusAdmin) statusAdmin.textContent = 'Tersimpan! Memuat ulang katalog...';
+            $('inputNama').value = '';
+            $('inputHarga').value = '';
+            $('inputLink').value = '';
+            $('inputFoto').value = '';
+            setTimeout(mergeRemoteGithubProducts, 1500);
+          } catch (err) {
+            if (statusAdmin) statusAdmin.textContent = `Error: ${err.message}`;
+          }
+        });
       }
 
       function setupEventDelegation() {
@@ -1720,19 +1859,15 @@
           const action = trigger.getAttribute('data-action');
 
           switch (action) {
-            case 'toggle-theme': {
-              const isDark = document.documentElement.classList.contains('dark');
-              applyTheme(!isDark);
+            case 'toggle-theme':
+              applyTheme(!document.documentElement.classList.contains('dark'));
               break;
-            }
-            case 'toggle-admin': {
+            case 'toggle-admin':
               handleToggleAdminMode();
               break;
-            }
-            case 'lock-admin': {
+            case 'lock-admin':
               if (state.isAdmin) handleToggleAdminMode();
               break;
-            }
             case 'close-modal': {
               const targetModal = trigger.getAttribute('data-modal');
               if (targetModal) closeModal(targetModal);
@@ -1746,18 +1881,17 @@
               input.focus();
               break;
             }
-            case 'share-catalog-link': {
+            case 'share-catalog-link':
               copyShareableCatalogLink();
               break;
-            }
-            case 'exit-shared-view': {
+            case 'exit-shared-view':
               history.replaceState(null, '', window.location.pathname + window.location.search);
               loadData();
               syncHeaderAndMode();
+              mergeRemoteGithubProducts();
               showToast('Kembali ke katalog lokal perangkat ini.', 'info');
               break;
-            }
-            case 'open-settings': {
+            case 'open-settings':
               if (!state.isAdmin) return;
               $('settingStoreName').value = state.profile.storeName || '';
               $('settingStoreBio').value = state.profile.storeBio || '';
@@ -1765,12 +1899,10 @@
               $('settingNewPin').value = '';
               openModal('settingsModal');
               break;
-            }
-            case 'export-json': {
+            case 'export-json':
               exportJsonBackup();
               break;
-            }
-            case 'restore-sample': {
+            case 'restore-sample':
               if (!state.isAdmin) return;
               state.products = SAMPLE_PRODUCTS.slice();
               saveProducts();
@@ -1778,66 +1910,53 @@
               closeModal('settingsModal');
               showToast('Contoh produk awal berhasil dimuat.', 'info');
               break;
-            }
-            case 'cancel-edit': {
+            case 'cancel-edit':
               resetProductForm();
               break;
-            }
-            case 'edit-product': {
+            case 'edit-product':
               startEditProduct(trigger.getAttribute('data-id'));
               break;
-            }
-            case 'delete-product': {
+            case 'delete-product':
               requestDeleteOne(trigger.getAttribute('data-id'));
               break;
-            }
-            case 'confirm-delete-all': {
+            case 'confirm-delete-all':
               requestDeleteAll();
               break;
-            }
-            case 'execute-confirm': {
+            case 'execute-confirm':
               executeConfirmedAction();
               break;
-            }
-            case 'move-up': {
+            case 'move-up':
               moveProduct(trigger.getAttribute('data-id'), 'up');
               break;
-            }
-            case 'move-down': {
+            case 'move-down':
               moveProduct(trigger.getAttribute('data-id'), 'down');
               break;
-            }
             case 'copy-link': {
               const url = trigger.getAttribute('data-url');
               if (url) copyText(url, 'Link produk affiliate disalin!');
               break;
             }
-            case 'copy-all-products': {
+            case 'copy-all-products':
               copyAllFilteredProducts();
               break;
-            }
-            case 'copy-page-html': {
+            case 'copy-page-html':
               copyFullPageHtml();
               break;
-            }
-            case 'filter-platform': {
+            case 'filter-platform':
               state.filterPlatform = trigger.getAttribute('data-platform') || 'Semua';
               renderCatalog();
               break;
-            }
-            case 'filter-category': {
+            case 'filter-category':
               state.filterCategory = trigger.getAttribute('data-category') || 'Semua';
               renderCatalog();
               break;
-            }
-            case 'clear-search': {
+            case 'clear-search':
               state.searchQuery = '';
               $('searchInput').value = '';
               renderCatalog();
               $('searchInput').focus();
               break;
-            }
-            case 'reset-filters': {
+            case 'reset-filters':
               state.filterPlatform = 'Semua';
               state.filterCategory = 'Semua';
               state.searchQuery = '';
@@ -1846,7 +1965,6 @@
               $('sortSelect').value = 'custom';
               renderCatalog();
               break;
-            }
           }
         });
 
@@ -1894,9 +2012,7 @@
           state.profile.storeName = newName;
           state.profile.storeBio = newBio;
           state.profile.storeAvatar = newAvatar;
-          if (newPin) {
-            state.profile.adminPin = newPin;
-          }
+          if (newPin) state.profile.adminPin = newPin;
 
           saveProfile();
           syncHeaderAndMode();
@@ -1950,8 +2066,10 @@
         initTheme();
         loadData();
         setupEventDelegation();
-        initGalleryPickers();
+        initGalleryAndImagePickers();
+        initGithubPublisher();
         syncHeaderAndMode();
+        mergeRemoteGithubProducts();
 
         if (window.location.hash === '#admin' && !state.isAdmin && !state.isSharedReadOnly) {
           handleToggleAdminMode();
@@ -1959,325 +2077,5 @@
       });
     })();
   </script>
-  <script>
-    (function () {
-      const profilInput = document.getElementById('inputFotoProfilGaleri');
-      const latarInput = document.getElementById('inputLatarGaleri');
-      const storeAvatarImg = document.getElementById('storeAvatarImg');
-      const storeAvatarFallback = document.getElementById('storeAvatarFallback');
-
-      function pasangProfilGaleri(src) {
-        if (!src) return;
-        if (storeAvatarImg) {
-          storeAvatarImg.src = src;
-          storeAvatarImg.classList.remove('hidden');
-        }
-        if (storeAvatarFallback) {
-          storeAvatarFallback.classList.add('hidden');
-        }
-      }
-
-      function pasangLatarGaleri(src) {
-        if (!src) return;
-        document.body.style.backgroundImage = 'url("' + src + '")';
-        document.body.style.backgroundSize = 'cover';
-        document.body.style.backgroundPosition = 'center';
-        document.body.style.backgroundAttachment = 'fixed';
-      }
-
-      function ikatInputGaleri(inputEl, storageKey, terapkanFn) {
-        if (!inputEl) return;
-        inputEl.addEventListener('change', function (e) {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-
-          const reader = new FileReader();
-          reader.onload = function () {
-            const dataUrl = reader.result;
-            try {
-              localStorage.setItem(storageKey, dataUrl);
-            } catch (err) {}
-            terapkanFn(dataUrl);
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-
-      ikatInputGaleri(profilInput, 'profil_galeri_katalog', pasangProfilGaleri);
-      ikatInputGaleri(latarInput, 'latar_galeri_katalog', pasangLatarGaleri);
-
-      try {
-        pasangProfilGaleri(localStorage.getItem('profil_galeri_katalog'));
-        pasangLatarGaleri(localStorage.getItem('latar_galeri_katalog'));
-      } catch (err) {}
-    })();
-  </script>
-<script>
-    (function () {
-      function terapkanProfilKeAvatarAsli() {
-        try {
-          const profil = localStorage.getItem("profil_galeri_katalog");
-          const latar = localStorage.getItem("latar_galeri_katalog");
-
-          if (latar) {
-            document.body.style.backgroundImage = 'url("' + latar + '")';
-            document.body.style.backgroundSize = "cover";
-            document.body.style.backgroundPosition = "center";
-            document.body.style.backgroundAttachment = "fixed";
-          }
-
-          if (!profil) return;
-
-          const imgEl = document.getElementById("storeAvatarImg");
-          const fallbackEl = document.getElementById("storeAvatarFallback");
-          const wadahAvatar = imgEl ? imgEl.parentElement : null;
-
-          if (wadahAvatar) {
-            wadahAvatar.style.width = "44px";
-            wadahAvatar.style.height = "44px";
-            wadahAvatar.style.minWidth = "44px";
-            wadahAvatar.style.maxWidth = "44px";
-            wadahAvatar.style.flexShrink = "0";
-            wadahAvatar.style.overflow = "hidden";
-          }
-
-          if (imgEl) {
-            imgEl.src = profil;
-            imgEl.classList.remove("hidden");
-            imgEl.style.display = "block";
-            imgEl.style.width = "100%";
-            imgEl.style.height = "100%";
-            imgEl.style.maxWidth = "100%";
-            imgEl.style.objectFit = "cover";
-          }
-
-          if (fallbackEl) {
-            fallbackEl.classList.add("hidden");
-            fallbackEl.style.display = "none";
-          }
-        } catch (err) {}
-      }
-
-      document.addEventListener("DOMContentLoaded", terapkanProfilKeAvatarAsli);
-      window.addEventListener("load", function () {
-        terapkanProfilKeAvatarAsli();
-        setTimeout(terapkanProfilKeAvatarAsli, 200);
-        setTimeout(terapkanProfilKeAvatarAsli, 600);
-      });
-
-      document.addEventListener("click", function () {
-        setTimeout(terapkanProfilKeAvatarAsli, 120);
-      });
-    })();
-  </script>
-  <script>
-  (function () {
-    const fileInput = document.getElementById("produkImageFile");
-    const previewImg = document.getElementById("formImagePreview");
-    const placeholderIcon = document.getElementById("formImagePlaceholder");
-    const urlInput = document.getElementById("inputImage");
-    const previewBox = previewImg ? previewImg.parentElement : null;
-
-    if (!fileInput || !previewBox) return;
-
-    function perbaruiPreview(src) {
-      if (!previewImg || !placeholderIcon) return;
-      const nilai = (src || "").trim();
-      if (nilai) {
-        previewImg.src = nilai;
-        previewImg.classList.remove("hidden");
-        placeholderIcon.classList.add("hidden");
-      } else {
-        previewImg.removeAttribute("src");
-        previewImg.classList.add("hidden");
-        placeholderIcon.classList.remove("hidden");
-      }
-    }
-
-    previewBox.style.cursor = "pointer";
-    previewBox.title = "Klik untuk pilih gambar dari galeri";
-    previewBox.addEventListener("click", function () {
-      fileInput.click();
-    });
-
-    fileInput.addEventListener("change", function () {
-      const file = this.files && this.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const dataUrl = e.target.result;
-        if (urlInput) {
-          urlInput.value = dataUrl;
-          urlInput.dispatchEvent(new Event("input", { bubbles: true }));
-        }
-        perbaruiPreview(dataUrl);
-      };
-      reader.readAsDataURL(file);
-    });
-
-    if (urlInput) {
-      urlInput.addEventListener("input", function () {
-        perbaruiPreview(this.value);
-      });
-    }
-  })();
-</script>
-<button type="button" id="btnToggleAdmin" style="margin:12px 0; padding:6px 12px; cursor:pointer;">
-  + Mode Admin
-</button>
-
-<form id="formAdminProduk" style="display:none; flex-direction:column; gap:8px; margin:12px 0; padding:12px; border:1px solid #ddd; border-radius:8px;">
-  <input type="text" id="inputNama" placeholder="Nama produk" required />
-  <input type="text" id="inputHarga" placeholder="Harga (misal: Rp45.000)" required />
-  <input type="url" id="inputLink" placeholder="Link produk (https://...)" required />
-  <input type="url" id="inputFoto" placeholder="Link gambar produk (opsional)" />
-  <input type="password" id="inputToken" placeholder="Tempel GitHub Token (ghp_...)" required />
-  <button type="submit">Simpan & Publikasikan</button>
-  <small id="statusAdmin"></small>
-</form>
-
-<script>
-(function () {
-  const OWNER_REPO = "mzl-shop";
-  const NAMA_REPO = "katalog-link";
-  const FILE_DATA = "produk.json";
-  const BRANCH_REPO = "main";
-
-  const btnToggle = document.getElementById("btnToggleAdmin");
-  const formAdmin = document.getElementById("formAdminProduk");
-  const statusAdmin = document.getElementById("statusAdmin");
-
-  btnToggle?.addEventListener("click", function () {
-    if (!formAdmin) return;
-    const lagiBuka = formAdmin.style.display === "flex";
-    formAdmin.style.display = lagiBuka ? "none" : "flex";
-  });
-
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  async function renderKatalogPublik() {
-    const wadah = document.getElementById("productGrid");
-    if (!wadah) return;
-
-    try {
-      const res = await fetch(
-        `https://raw.githubusercontent.com/${OWNER_REPO}/${NAMA_REPO}/${BRANCH_REPO}/${FILE_DATA}?t=${Date.now()}`
-      );
-      if (!res.ok) return;
-      const dataProduk = await res.json();
-      if (!Array.isArray(dataProduk) || dataProduk.length === 0) return;
-
-      const cardsHtml = dataProduk
-        .map(function (item) {
-          const nama = escapeHtml(item.nama || "Produk");
-          const harga = escapeHtml(item.harga || "");
-          const link = escapeHtml(item.link || "#");
-          const foto = item.foto ? escapeHtml(item.foto) : "";
-
-          return `
-            <article class="bg-white/95 dark:bg-slate-900/95 rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col overflow-hidden">
-              <div class="relative aspect-[4/3] w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                ${
-                  foto
-                    ? `<img src="${foto}" alt="${nama}" loading="lazy" class="w-full h-full object-cover" />`
-                    : `<div class="w-full h-full flex items-center justify-center text-xs font-semibold text-slate-400">Tanpa Gambar</div>`
-                }
-              </div>
-              <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3">
-                <div class="space-y-1">
-                  <h3 class="font-bold text-xs sm:text-sm leading-snug text-slate-900 dark:text-white line-clamp-2">${nama}</h3>
-                  ${
-                    harga
-                      ? `<p class="text-xs sm:text-sm font-extrabold text-rose-600 dark:text-rose-400">${harga}</p>`
-                      : ""
-                  }
-                </div>
-                <a href="${link}" target="_blank" rel="noopener noreferrer sponsored" class="inline-flex items-center justify-center px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 transition">
-                  Buka Link
-                </a>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
-
-      wadah.innerHTML = cardsHtml + wadah.innerHTML;
-    } catch (err) {
-      console.error("Gagal memuat produk.json:", err);
-    }
-  }
-
-  formAdmin?.addEventListener("submit", async function (e) {
-    e.preventDefault();
-    const token = (document.getElementById("inputToken")?.value || "").trim();
-    const itemBaru = {
-      nama: (document.getElementById("inputNama")?.value || "").trim(),
-      harga: (document.getElementById("inputHarga")?.value || "").trim(),
-      link: (document.getElementById("inputLink")?.value || "").trim(),
-      foto: (document.getElementById("inputFoto")?.value || "").trim(),
-    };
-
-    if (statusAdmin) statusAdmin.textContent = "Menyimpan ke GitHub...";
-
-    const apiEndpoint = `https://api.github.com/repos/${OWNER_REPO}/${NAMA_REPO}/contents/${FILE_DATA}?ref=${BRANCH_REPO}`;
-    const headers = {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json",
-    };
-
-    try {
-      const cekFile = await fetch(apiEndpoint, { headers });
-      if (!cekFile.ok) throw new Error("Cek token, nama repo, atau branch");
-      const infoFile = await cekFile.json();
-
-      const isiLama = JSON.parse(atob(infoFile.content.replace(/\n/g, "")));
-      isiLama.unshift(itemBaru);
-
-      const kontenBase64 = btoa(
-        unescape(encodeURIComponent(JSON.stringify(isiLama, null, 2)))
-      );
-      const simpan = await fetch(
-        `https://api.github.com/repos/${OWNER_REPO}/${NAMA_REPO}/contents/${FILE_DATA}`,
-        {
-          method: "PUT",
-          headers: Object.assign({}, headers, { "Content-Type": "application/json" }),
-          body: JSON.stringify({
-            message: `Tambah produk: ${itemBaru.nama}`,
-            content: kontenBase64,
-            sha: infoFile.sha,
-            branch: BRANCH_REPO,
-          }),
-        }
-      );
-
-      if (!simpan.ok) throw new Error("Gagal mengupdate produk.json");
-
-      if (statusAdmin) {
-        statusAdmin.textContent = "Tersimpan! Tunggu sebentar lalu refresh halaman.";
-      }
-      document.getElementById("inputNama").value = "";
-      document.getElementById("inputHarga").value = "";
-      document.getElementById("inputLink").value = "";
-      document.getElementById("inputFoto").value = "";
-      setTimeout(renderKatalogPublik, 2000);
-    } catch (err) {
-      if (statusAdmin) statusAdmin.textContent = `Error: ${err.message}`;
-    }
-  });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", renderKatalogPublik);
-  } else {
-    renderKatalogPublik();
-  }
-})();
-</script>
 </body>
 </html>
