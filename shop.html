@@ -247,6 +247,150 @@
 
         <form id="productForm" class="grid grid-cols-1 md:grid-cols-12 gap-4">
           <input type="hidden" id="editingProductId" value="" />
+          <form id="productForm" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+  <input type="hidden" id="editingProductId" value="" />
+
+  <div class="md:col-span-6">
+    <label for="inputTitle" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+      Nama Produk <span class="text-rose-500">*</span>
+    </label>
+    <input
+      id="inputTitle"
+      type="text"
+      required
+      placeholder="Contoh: TWS Bluetooth Low Latency Gaming & Musik"
+      class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+    />
+  </div>
+
+  <div class="md:col-span-3">
+    <label for="inputPlatform" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+      Platform <span class="text-rose-500">*</span>
+    </label>
+    <select
+      id="inputPlatform"
+      required
+      class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition cursor-pointer"
+    >
+      <option value="TikTok Shop">TikTok Shop</option>
+      <option value="Shopee">Shopee</option>
+    </select>
+  </div>
+
+  <div class="md:col-span-3">
+    <label for="inputCategory" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+      Kategori
+    </label>
+    <input
+      id="inputCategory"
+      type="text"
+      list="categoryPresets"
+      placeholder="Pilih atau ketik..."
+      class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+    />
+    <datalist id="categoryPresets">
+      <option value="Elektronik"></option>
+      <option value="Fashion"></option>
+      <option value="Skincare"></option>
+      <option value="Rumah Tangga"></option>
+      <option value="Makanan & Minuman"></option>
+      <option value="Lainnya"></option>
+    </datalist>
+  </div>
+
+  <div class="md:col-span-8">
+    <label for="inputUrl" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+      URL Link Affiliate <span class="text-rose-500">*</span>
+    </label>
+    <input
+      id="inputUrl"
+      type="text"
+      required
+      placeholder="https://vt.tiktok.com/... atau https://s.shopee.co.id/..."
+      class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+    />
+  </div>
+
+  <div class="md:col-span-4">
+    <label for="inputPrice" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+      Harga / Label Promo (Opsional)
+    </label>
+    <input
+      id="inputPrice"
+      type="text"
+      placeholder="Contoh: Rp 75.000 atau Diskon 50%"
+      class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+    />
+  </div>
+
+  <div class="md:col-span-7">
+    <label for="inputImage" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+      URL Gambar Produk (Opsional)
+    </label>
+    <div class="flex items-center gap-3">
+      <input
+        id="inputImage"
+        type="text"
+        placeholder="https://... atau klik preview untuk pilih dari galeri"
+        class="flex-1 px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+      />
+      <input
+        id="produkImageFile"
+        type="file"
+        accept="image/*"
+        class="hidden"
+      />
+      <div id="produkImagePreviewBox" class="w-11 h-11 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 flex items-center justify-center cursor-pointer" title="Klik untuk pilih gambar dari galeri">
+        <img
+          id="formImagePreview"
+          src=""
+          alt="Preview"
+          class="w-full h-full object-cover hidden"
+        />
+        <svg id="formImagePlaceholder" class="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="md:col-span-5">
+    <label for="inputDesc" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+      Catatan / Deskripsi Singkat (Opsional)
+    </label>
+    <input
+      id="inputDesc"
+      type="text"
+      placeholder="Contoh: Bahan adem, jahitan rapi, pengiriman cepat"
+      class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+    />
+  </div>
+
+  <div class="md:col-span-12">
+    <label for="inputGithubToken" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+      GitHub Token
+    </label>
+    <input
+      id="inputGithubToken"
+      type="password"
+      autocomplete="off"
+      placeholder="Tempel token GitHub di sini..."
+      class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition"
+    />
+  </div>
+
+  <div class="md:col-span-12 flex items-center justify-end pt-1">
+    <button
+      type="submit"
+      class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-rose-600 to-orange-500 hover:from-rose-500 hover:to-orange-400 text-white shadow-sm transition cursor-pointer"
+    >
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="submitBtnLabel">Simpan Produk</span>
+    </button>
+  </div>
+</form>
 
           <div class="md:col-span-6">
             <label for="inputTitle" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
@@ -772,6 +916,108 @@
   </div>
 
   <script>
+    function decodeBase64Utf8(base64Str) {
+  const clean = (base64Str || '').replace(/\n/g, '');
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+function encodeUtf8Base64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+async function simpanProdukKeGithubJson(produkBaru, token) {
+  const owner = 'mzl-shop';
+  const repo = 'katalog-link';
+  const path = 'produk.json';
+  const branch = 'main';
+  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${branch}`;
+
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json'
+  };
+
+  const getRes = await fetch(apiUrl, { headers });
+  if (!getRes.ok) {
+    throw new Error('Gagal ambil produk.json. Cek token atau repo.');
+  }
+
+  const fileData = await getRes.json();
+  const parsed = JSON.parse(decodeBase64Utf8(fileData.content) || '[]');
+  const listProduk = Array.isArray(parsed) ? parsed : [];
+
+  listProduk.push(produkBaru);
+
+  const kontenBase64 = encodeUtf8Base64(JSON.stringify(listProduk, null, 2) + '\n');
+
+  const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+    method: 'PUT',
+    headers: {
+      ...headers,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      message: `Tambah produk: ${produkBaru.title}`,
+      content: kontenBase64,
+      sha: fileData.sha,
+      branch
+    })
+  });
+
+  if (!putRes.ok) {
+    throw new Error('Gagal simpan ke produk.json di GitHub.');
+  }
+
+  return listProduk;
+}
+
+const formEl = document.getElementById('productForm');
+const btnLabelEl = document.getElementById('submitBtnLabel');
+
+formEl?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const token = document.getElementById('inputGithubToken')?.value.trim() || '';
+  if (!token) {
+    alert('Isi GitHub Token dulu.');
+    return;
+  }
+
+  const produkBaru = {
+    id: document.getElementById('editingProductId')?.value.trim() || String(Date.now()),
+    title: document.getElementById('inputTitle')?.value.trim() || '',
+    platform: document.getElementById('inputPlatform')?.value.trim() || 'TikTok Shop',
+    category: document.getElementById('inputCategory')?.value.trim() || '',
+    url: document.getElementById('inputUrl')?.value.trim() || '',
+    price: document.getElementById('inputPrice')?.value.trim() || '',
+    image: document.getElementById('inputImage')?.value.trim() || '',
+    desc: document.getElementById('inputDesc')?.value.trim() || ''
+  };
+
+  const teksAwal = btnLabelEl ? btnLabelEl.textContent : 'Simpan Produk';
+  if (btnLabelEl) btnLabelEl.textContent = 'Menyimpan...';
+
+  try {
+    await simpanProdukKeGithubJson(produkBaru, token);
+    alert('Tersimpan ke produk.json!');
+    formEl.reset();
+    document.getElementById('inputGithubToken').value = token;
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    if (btnLabelEl) btnLabelEl.textContent = teksAwal;
+  }
+});
     (function () {
       'use strict';
 
