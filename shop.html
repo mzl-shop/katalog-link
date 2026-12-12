@@ -575,7 +575,7 @@
           Masukkan PIN untuk menambah, mengedit, atau menghapus link produk affiliate.
         </p>
         <div class="mt-2.5 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800/50 text-[11px] text-amber-800 dark:text-amber-300">
-          PIN default: <strong class="font-mono">1234</strong> • Shortcut: <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-amber-300/60 dark:border-slate-700 font-mono text-[10px]">Alt+A</kbd>
+          Shortcut: <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-amber-300/60 dark:border-slate-700 font-mono text-[10px]">Alt+A</kbd>
         </div>
       </div>
 
@@ -768,7 +768,8 @@
         PROFILE: 'aff_catalog_profile_v2',
         THEME: 'aff_catalog_theme_v2',
         GALLERY_PROFILE: 'profil_galeri_katalog',
-        GALLERY_BG: 'latar_galeri_katalog'
+        GALLERY_BG: 'latar_galeri_katalog',
+        PIN_GUARD: 'aff_catalog_pin_guard_v1'
       };
 
       const GITHUB_CFG = {
@@ -781,11 +782,14 @@
 
       const SAMPLE_PRODUCTS = [];
 
+      // SHA-256 hex dari "1234" sebagai nilai awal jika toko.json belum punya pinHash
+      const DEFAULT_PIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+
       const DEFAULT_PROFILE = {
         storeName: 'Rekomendasi Produk Pilihan',
         storeBio: 'Kurasi barang viral & berkualitas di TikTok Shop dan Shopee',
         storeAvatar: '',
-        adminPin: '1234'
+        pinHash: DEFAULT_PIN_HASH
       };
 
       const state = {
@@ -802,6 +806,46 @@
 
       function $(id) {
         return document.getElementById(id);
+      }
+
+      async function hashPinHex(pinText) {
+        const clean = String(pinText || '').trim();
+        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+          const buf = new TextEncoder().encode(clean);
+          const digest = await window.crypto.subtle.digest('SHA-256', buf);
+          return Array.from(new Uint8Array(digest))
+            .map(function (b) {
+              return b.toString(16).padStart(2, '0');
+            })
+            .join('');
+        }
+        // Fallback deterministik jika WebCrypto tidak tersedia di konteks non-HTTPS
+        let h = 2166136261;
+        for (let i = 0; i < clean.length; i++) {
+          h ^= clean.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return 'fnv1a-' + (h >>> 0).toString(16);
+      }
+
+      function getPinGuard() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.PIN_GUARD);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              fails: Number(parsed.fails) || 0,
+              lockUntil: Number(parsed.lockUntil) || 0
+            };
+          }
+        } catch (e) {}
+        return { fails: 0, lockUntil: 0 };
+      }
+
+      function savePinGuard(guard) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.PIN_GUARD, JSON.stringify(guard));
+        } catch (e) {}
       }
 
       function escapeHtml(value) {
@@ -927,6 +971,7 @@
           storeName: state.profile.storeName || DEFAULT_PROFILE.storeName,
           storeBio: state.profile.storeBio || DEFAULT_PROFILE.storeBio,
           storeAvatar: galleryAvatar || state.profile.storeAvatar || '',
+          pinHash: state.profile.pinHash || DEFAULT_PIN_HASH,
           backgroundImage: ''
         };
       }
@@ -953,7 +998,7 @@
         }
 
         const bodyData = {
-          message: 'Update profil toko',
+          message: 'Update profil & PIN toko',
           content: kontenBase64,
           branch: GITHUB_CFG.branch
         };
@@ -1192,6 +1237,10 @@
           if (rawProfile) {
             const parsedProfile = JSON.parse(rawProfile);
             state.profile = Object.assign({}, DEFAULT_PROFILE, parsedProfile);
+            if (!state.profile.pinHash) {
+              state.profile.pinHash = DEFAULT_PIN_HASH;
+            }
+            delete state.profile.adminPin;
           }
         } catch (e) {
           state.profile = { ...DEFAULT_PROFILE };
@@ -1210,7 +1259,11 @@
       function saveProfile() {
         if (state.isSharedReadOnly) return;
         try {
-          localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(state.profile));
+          const toSave = Object.assign({}, state.profile, {
+            pinHash: state.profile.pinHash || DEFAULT_PIN_HASH
+          });
+          delete toSave.adminPin;
+          localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(toSave));
         } catch (e) {
           showToast('Gagal menyimpan pengaturan toko.', 'error');
         }
@@ -1289,6 +1342,9 @@
                 localStorage.setItem(STORAGE_KEYS.GALLERY_PROFILE, data.storeAvatar);
               }
             } catch (e) {}
+          }
+          if (typeof data.pinHash === 'string' && data.pinHash.trim()) {
+            state.profile.pinHash = data.pinHash.trim();
           }
 
           saveProfile();
@@ -1891,6 +1947,9 @@
               if (parsed.profile.storeName) state.profile.storeName = String(parsed.profile.storeName);
               if (typeof parsed.profile.storeBio === 'string') state.profile.storeBio = parsed.profile.storeBio;
               if (typeof parsed.profile.storeAvatar === 'string') state.profile.storeAvatar = parsed.profile.storeAvatar;
+              if (typeof parsed.profile.pinHash === 'string' && parsed.profile.pinHash.trim()) {
+                state.profile.pinHash = parsed.profile.pinHash.trim();
+              }
               saveProfile();
             }
             saveProducts();
@@ -2118,16 +2177,36 @@
         $('productForm').addEventListener('submit', handleProductFormSubmit);
         $('inputImage').addEventListener('input', updateFormImagePreview);
 
-        $('pinForm').addEventListener('submit', function (e) {
+        $('pinForm').addEventListener('submit', async function (e) {
           e.preventDefault();
+          const now = Date.now();
+          const guard = getPinGuard();
+          if (guard.lockUntil > now) {
+            const sisaDetik = Math.ceil((guard.lockUntil - now) / 1000);
+            $('pinErrorText').textContent = 'Terlalu banyak percobaan salah. Coba lagi dalam ' + sisaDetik + ' detik.';
+            $('pinErrorText').classList.remove('hidden');
+            return;
+          }
+
+          await mergeRemoteGithubStore();
+
           const entered = $('pinInput').value.trim();
-          const validPin = state.profile.adminPin || DEFAULT_PROFILE.adminPin;
-          if (entered === validPin) {
+          const enteredHash = await hashPinHex(entered);
+          const validHash = state.profile.pinHash || DEFAULT_PIN_HASH;
+
+          if (enteredHash === validHash) {
+            savePinGuard({ fails: 0, lockUntil: 0 });
             state.isAdmin = true;
             closeModal('pinModal');
             syncHeaderAndMode();
             showToast('Mode Admin aktif! Kamu bisa mengelola katalog sekarang.', 'success');
           } else {
+            const nextFails = guard.fails + 1;
+            const nextLock = nextFails >= 3 ? now + 60000 : 0;
+            savePinGuard({ fails: nextFails, lockUntil: nextLock });
+            $('pinErrorText').textContent = nextLock > 0
+              ? 'PIN salah 3x. Login dikunci sementara selama 60 detik.'
+              : 'PIN salah. Silakan coba lagi.';
             $('pinErrorText').classList.remove('hidden');
             $('pinInput').select();
           }
@@ -2160,7 +2239,9 @@
           state.profile.storeName = newName;
           state.profile.storeBio = newBio;
           state.profile.storeAvatar = newAvatar;
-          if (newPin) state.profile.adminPin = newPin;
+          if (newPin) {
+            state.profile.pinHash = await hashPinHex(newPin);
+          }
 
           try {
             if (newAvatar) {
@@ -2174,7 +2255,7 @@
           syncHeaderAndMode();
           closeModal('settingsModal');
           showToast('Pengaturan toko berhasil disimpan!', 'success');
-          await syncStoreToGithubIfTokenPresent('Pengaturan toko tersimpan ke toko.json!');
+          await syncStoreToGithubIfTokenPresent('Pengaturan & PIN tersimpan ke toko.json!');
         });
 
         $('importJsonFile').addEventListener('change', function (e) {
