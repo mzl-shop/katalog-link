@@ -929,7 +929,7 @@
           storeName: state.profile.storeName || DEFAULT_PROFILE.storeName,
           storeBio: state.profile.storeBio || DEFAULT_PROFILE.storeBio,
           storeAvatar: galleryAvatar || state.profile.storeAvatar || '',
-          backgroundImage: galleryBg || ''
+          backgroundImage:  ''
         };
       }
 
@@ -1292,12 +1292,7 @@
               }
             } catch (e) {}
           }
-          if (typeof data.backgroundImage === 'string' && data.backgroundImage) {
-            try {
-              localStorage.setItem(STORAGE_KEYS.GALLERY_BG, data.backgroundImage);
-            } catch (e) {}
-            applyBackgroundImage(data.backgroundImage);
-          }
+         
 
           saveProfile();
           syncHeaderAndMode();
