@@ -209,9 +209,9 @@
         </div>
       </div>
 
-      <!-- Gallery Profile & Background Picker -->
+      <!-- Gallery Profile Picker -->
       <div class="px-5 sm:px-6 pt-5">
-        <div id="galeriKatalogBar" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-800/70 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div id="galeriKatalogBar" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-800/70 grid grid-cols-1 gap-3">
           <div>
             <label for="inputFotoProfilGaleri" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
               Foto Profil (Galeri / GIF)
@@ -219,7 +219,7 @@
             <input id="inputFotoProfilGaleri" type="file" accept="image/*" class="block w-full text-xs text-slate-600 dark:text-slate-300" />
           </div>
 
-          <div>
+          <div class="hidden">
             <label for="inputLatarGaleri" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
               Latar Belakang (Galeri / GIF)
             </label>
@@ -919,10 +919,8 @@
 
       function getCurrentStorePayload() {
         let galleryAvatar = '';
-        let galleryBg = '';
         try {
           galleryAvatar = localStorage.getItem(STORAGE_KEYS.GALLERY_PROFILE) || '';
-          galleryBg = localStorage.getItem(STORAGE_KEYS.GALLERY_BG) || '';
         } catch (e) {}
 
         return {
@@ -955,7 +953,7 @@
         }
 
         const bodyData = {
-          message: 'Update profil & latar belakang toko',
+          message: 'Update profil toko',
           content: kontenBase64,
           branch: GITHUB_CFG.branch
         };
@@ -1218,32 +1216,32 @@
         }
       }
 
-   function mapRemoteItemToProduct(item, idx) {
-  const title = String(item.title || item.nama || '').trim();
-  const rawLink = String(item.url || item.link || '').trim();
-  if (!title || !rawLink) return null;
+      function mapRemoteItemToProduct(item, idx) {
+        const title = String(item.title || item.nama || '').trim();
+        const rawLink = String(item.url || item.link || '').trim();
+        if (!title || !rawLink) return null;
 
-  const link = normalizeUrl(rawLink);
-  const rawPlatform = String(item.platform || '').toLowerCase();
-  const platform = rawPlatform.includes('shopee') || link.includes('shopee') ? 'Shopee' : 'TikTok Shop';
-  const rawImg = String(item.image || item.foto || '').trim();
-  const isDataImg = /^data:image\//i.test(rawImg);
+        const link = normalizeUrl(rawLink);
+        const rawPlatform = String(item.platform || '').toLowerCase();
+        const platform = rawPlatform.includes('shopee') || link.includes('shopee') ? 'Shopee' : 'TikTok Shop';
+        const rawImg = String(item.image || item.foto || '').trim();
+        const isDataImg = /^data:image\//i.test(rawImg);
 
-  const rawCategory = String(item.category || item.kategori || '').trim();
-  const cleanCategory = rawCategory.toLowerCase() === 'github' ? '' : rawCategory;
+        const rawCategory = String(item.category || item.kategori || '').trim();
+        const cleanCategory = rawCategory.toLowerCase() === 'github' ? '' : rawCategory;
 
-  return {
-    id: item.id ? String(item.id) : ('gh-' + idx + '-' + title.slice(0, 12)),
-    title: title,
-    platform: platform,
-    url: link,
-    category: cleanCategory,
-    price: String(item.price || item.harga || '').trim(),
-    desc: String(item.desc || item.deskripsi || '').trim(),
-    image: rawImg ? (isDataImg ? rawImg : normalizeUrl(rawImg)) : '',
-    createdAt: Date.now() + 100000 - idx * 1000
-  };
-}
+        return {
+          id: item.id ? String(item.id) : ('gh-' + idx + '-' + title.slice(0, 12)),
+          title: title,
+          platform: platform,
+          url: link,
+          category: cleanCategory,
+          price: String(item.price || item.harga || '').trim(),
+          desc: String(item.desc || item.deskripsi || '').trim(),
+          image: rawImg ? (isDataImg ? rawImg : normalizeUrl(rawImg)) : '',
+          createdAt: Date.now() + 100000 - idx * 1000
+        };
+      }
 
       async function mergeRemoteGithubProducts() {
         if (state.isSharedReadOnly) return;
@@ -1292,7 +1290,6 @@
               }
             } catch (e) {}
           }
-         
 
           saveProfile();
           syncHeaderAndMode();
@@ -1894,10 +1891,6 @@
               if (parsed.profile.storeName) state.profile.storeName = String(parsed.profile.storeName);
               if (typeof parsed.profile.storeBio === 'string') state.profile.storeBio = parsed.profile.storeBio;
               if (typeof parsed.profile.storeAvatar === 'string') state.profile.storeAvatar = parsed.profile.storeAvatar;
-              if (typeof parsed.profile.backgroundImage === 'string' && parsed.profile.backgroundImage) {
-                try { localStorage.setItem(STORAGE_KEYS.GALLERY_BG, parsed.profile.backgroundImage); } catch (e) {}
-                applyBackgroundImage(parsed.profile.backgroundImage);
-              }
               saveProfile();
             }
             saveProducts();
@@ -1942,20 +1935,12 @@
         }
       }
 
-      function applyBackgroundImage(src) {
-        if (!src) return;
-        document.body.style.backgroundImage = 'url("' + src + '")';
-        document.body.style.backgroundSize = 'cover';
-        document.body.style.backgroundPosition = 'center';
-        document.body.style.backgroundAttachment = 'fixed';
-      }
-
       async function syncStoreToGithubIfTokenPresent(successMsg) {
         const token = $('inputGithubToken') ? $('inputGithubToken').value.trim() : '';
         if (!token) return;
         try {
           await simpanProfilKeGithubJson(token);
-          showToast(successMsg || 'Profil & latar belakang tersimpan ke toko.json!', 'success');
+          showToast(successMsg || 'Profil tersimpan ke toko.json!', 'success');
         } catch (err) {
           showToast(err.message || 'Gagal sinkron ke toko.json.', 'error');
         }
@@ -1963,9 +1948,13 @@
 
       function initGalleryAndImagePickers() {
         const profilInput = $('inputFotoProfilGaleri');
-        const latarInput = $('inputLatarGaleri');
         const fileInput = $('produkImageFile');
         const previewBox = $('produkImagePreviewBox');
+
+        try {
+          localStorage.removeItem(STORAGE_KEYS.GALLERY_BG);
+          document.body.style.backgroundImage = 'none';
+        } catch (err) {}
 
         if (profilInput) {
           profilInput.addEventListener('change', function (event) {
@@ -1980,22 +1969,6 @@
               syncHeaderAndMode();
               showToast('Foto profil dari galeri diterapkan!', 'success');
               await syncStoreToGithubIfTokenPresent('Foto profil tersimpan ke toko.json!');
-            };
-            reader.readAsDataURL(file);
-          });
-        }
-
-        if (latarInput) {
-          latarInput.addEventListener('change', function (event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async function () {
-              const dataUrl = reader.result;
-              try { localStorage.setItem(STORAGE_KEYS.GALLERY_BG, dataUrl); } catch (err) {}
-              applyBackgroundImage(dataUrl);
-              showToast('Latar belakang dari galeri diterapkan!', 'success');
-              await syncStoreToGithubIfTokenPresent('Latar belakang tersimpan ke toko.json!');
             };
             reader.readAsDataURL(file);
           });
@@ -2017,10 +1990,6 @@
             reader.readAsDataURL(file);
           });
         }
-
-        try {
-          applyBackgroundImage(localStorage.getItem(STORAGE_KEYS.GALLERY_BG));
-        } catch (err) {}
       }
 
       function setupEventDelegation() {
