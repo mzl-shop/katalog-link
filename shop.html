@@ -974,93 +974,112 @@
 
       async function simpanProdukKeGithubJson(produkBaru, token) {
         const apiUrl = `https://api.github.com/repos/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/contents/${GITHUB_CFG.file}?ref=${GITHUB_CFG.branch}`;
+        const putUrl = `https://api.github.com/repos/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/contents/${GITHUB_CFG.file}`;
         const headers = {
           Authorization: `Bearer ${token}`,
           Accept: 'application/vnd.github+json'
         };
 
-        const getRes = await fetch(apiUrl, { headers });
-        if (!getRes.ok) {
-          throw new Error('Gagal ambil produk.json. Cek token atau repo.');
+        async function kirimSimpanSekali() {
+          const getRes = await fetch(`${apiUrl}&_=${Date.now()}`, { headers });
+          if (!getRes.ok) {
+            throw new Error('Gagal ambil produk.json. Cek token atau repo.');
+          }
+
+          const fileData = await getRes.json();
+          const parsed = JSON.parse(decodeBase64Utf8(fileData.content) || '[]');
+          const listProduk = Array.isArray(parsed) ? parsed : [];
+
+          const existingIndex = listProduk.findIndex(function (item) {
+            return String(item.id || '') === String(produkBaru.id || '');
+          });
+
+          if (existingIndex !== -1) {
+            listProduk[existingIndex] = produkBaru;
+          } else {
+            listProduk.push(produkBaru);
+          }
+
+          const kontenBase64 = encodeUtf8Base64(JSON.stringify(listProduk, null, 2) + '\n');
+
+          return {
+            listProduk: listProduk,
+            putRes: await fetch(putUrl, {
+              method: 'PUT',
+              headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
+              body: JSON.stringify({
+                message: `Update produk: ${produkBaru.title}`,
+                content: kontenBase64,
+                sha: fileData.sha,
+                branch: GITHUB_CFG.branch
+              })
+            })
+          };
         }
 
-        const fileData = await getRes.json();
-        const parsed = JSON.parse(decodeBase64Utf8(fileData.content) || '[]');
-        const listProduk = Array.isArray(parsed) ? parsed : [];
-
-        const existingIndex = listProduk.findIndex(function (item) {
-          return String(item.id || '') === String(produkBaru.id || '');
-        });
-
-        if (existingIndex !== -1) {
-          listProduk[existingIndex] = produkBaru;
-        } else {
-          listProduk.push(produkBaru);
+        let result = await kirimSimpanSekali();
+        if (result.putRes.status === 409) {
+          result = await kirimSimpanSekali();
         }
 
-        const kontenBase64 = encodeUtf8Base64(JSON.stringify(listProduk, null, 2) + '\n');
-
-        const putRes = await fetch(`https://api.github.com/repos/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/contents/${GITHUB_CFG.file}`, {
-          method: 'PUT',
-          headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
-          body: JSON.stringify({
-            message: `Update produk: ${produkBaru.title}`,
-            content: kontenBase64,
-            sha: fileData.sha,
-            branch: GITHUB_CFG.branch
-          })
-        });
-
-        if (!putRes.ok) {
-          throw new Error('Gagal simpan ke produk.json di GitHub.');
+        if (!result.putRes.ok) {
+          throw new Error(`Gagal simpan ke produk.json di GitHub (status ${result.putRes.status}).`);
         }
 
-        return listProduk;
+        return result.listProduk;
       }
 
       async function hapusProdukDariGithubJson(productId, token, deleteAll) {
         if (!token) return;
 
         const apiUrl = `https://api.github.com/repos/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/contents/${GITHUB_CFG.file}?ref=${GITHUB_CFG.branch}`;
+        const putUrl = `https://api.github.com/repos/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/contents/${GITHUB_CFG.file}`;
         const headers = {
           Authorization: `Bearer ${token}`,
           Accept: 'application/vnd.github+json'
         };
 
-        const getRes = await fetch(apiUrl, { headers });
-        if (!getRes.ok) {
-          throw new Error('Gagal ambil produk.json. Cek token atau akses repo.');
+        async function kirimHapusSekali() {
+          const getRes = await fetch(`${apiUrl}&_=${Date.now()}`, { headers });
+          if (!getRes.ok) {
+            throw new Error('Gagal ambil produk.json. Cek token atau akses repo.');
+          }
+
+          const fileData = await getRes.json();
+          const parsed = JSON.parse(decodeBase64Utf8(fileData.content) || '[]');
+          const listProduk = Array.isArray(parsed) ? parsed : [];
+
+          const updatedList = deleteAll
+            ? []
+            : listProduk.filter(function (item, idx) {
+                const titleText = String(item.title || item.nama || '').trim();
+                const currentId = item.id
+                  ? String(item.id)
+                  : ('gh-' + idx + '-' + titleText.slice(0, 12));
+                return currentId !== String(productId || '');
+              });
+
+          const kontenBase64 = encodeUtf8Base64(JSON.stringify(updatedList, null, 2) + '\n');
+
+          return fetch(putUrl, {
+            method: 'PUT',
+            headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
+            body: JSON.stringify({
+              message: deleteAll ? 'Hapus semua produk katalog' : `Hapus produk: ${productId}`,
+              content: kontenBase64,
+              sha: fileData.sha,
+              branch: GITHUB_CFG.branch
+            })
+          });
         }
 
-        const fileData = await getRes.json();
-        const parsed = JSON.parse(decodeBase64Utf8(fileData.content) || '[]');
-        const listProduk = Array.isArray(parsed) ? parsed : [];
-
-        const updatedList = deleteAll
-          ? []
-          : listProduk.filter(function (item, idx) {
-              const titleText = String(item.title || item.nama || '').trim();
-              const currentId = item.id
-                ? String(item.id)
-                : ('gh-' + idx + '-' + titleText.slice(0, 12));
-              return currentId !== String(productId || '');
-            });
-
-        const kontenBase64 = encodeUtf8Base64(JSON.stringify(updatedList, null, 2) + '\n');
-
-        const putRes = await fetch(`https://api.github.com/repos/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/contents/${GITHUB_CFG.file}`, {
-          method: 'PUT',
-          headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
-          body: JSON.stringify({
-            message: deleteAll ? 'Hapus semua produk katalog' : `Hapus produk: ${productId}`,
-            content: kontenBase64,
-            sha: fileData.sha,
-            branch: GITHUB_CFG.branch
-          })
-        });
+        let putRes = await kirimHapusSekali();
+        if (putRes.status === 409) {
+          putRes = await kirimHapusSekali();
+        }
 
         if (!putRes.ok) {
-          throw new Error('Gagal update produk.json di GitHub.');
+          throw new Error(`Gagal update produk.json di GitHub (status ${putRes.status}).`);
         }
       }
 
