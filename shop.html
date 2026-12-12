@@ -1218,29 +1218,32 @@
         }
       }
 
-      function mapRemoteItemToProduct(item, idx) {
-        const title = String(item.title || item.nama || '').trim();
-        const rawLink = String(item.url || item.link || '').trim();
-        if (!title || !rawLink) return null;
+   function mapRemoteItemToProduct(item, idx) {
+  const title = String(item.title || item.nama || '').trim();
+  const rawLink = String(item.url || item.link || '').trim();
+  if (!title || !rawLink) return null;
 
-        const link = normalizeUrl(rawLink);
-        const rawPlatform = String(item.platform || '').toLowerCase();
-        const platform = rawPlatform.includes('shopee') || link.includes('shopee') ? 'Shopee' : 'TikTok Shop';
-        const rawImg = String(item.image || item.foto || '').trim();
-        const isDataImg = /^data:image\//i.test(rawImg);
+  const link = normalizeUrl(rawLink);
+  const rawPlatform = String(item.platform || '').toLowerCase();
+  const platform = rawPlatform.includes('shopee') || link.includes('shopee') ? 'Shopee' : 'TikTok Shop';
+  const rawImg = String(item.image || item.foto || '').trim();
+  const isDataImg = /^data:image\//i.test(rawImg);
 
-        return {
-          id: item.id ? String(item.id) : ('gh-' + idx + '-' + title.slice(0, 12)),
-          title: title,
-          platform: platform,
-          url: link,
-          category: String(item.category || item.kategori || 'GitHub').trim(),
-          price: String(item.price || item.harga || '').trim(),
-          desc: String(item.desc || item.deskripsi || '').trim(),
-          image: rawImg ? (isDataImg ? rawImg : normalizeUrl(rawImg)) : '',
-          createdAt: Date.now() + 100000 - idx * 1000
-        };
-      }
+  const rawCategory = String(item.category || item.kategori || '').trim();
+  const cleanCategory = rawCategory.toLowerCase() === 'github' ? '' : rawCategory;
+
+  return {
+    id: item.id ? String(item.id) : ('gh-' + idx + '-' + title.slice(0, 12)),
+    title: title,
+    platform: platform,
+    url: link,
+    category: cleanCategory,
+    price: String(item.price || item.harga || '').trim(),
+    desc: String(item.desc || item.deskripsi || '').trim(),
+    image: rawImg ? (isDataImg ? rawImg : normalizeUrl(rawImg)) : '',
+    createdAt: Date.now() + 100000 - idx * 1000
+  };
+}
 
       async function mergeRemoteGithubProducts() {
         if (state.isSharedReadOnly) return;
