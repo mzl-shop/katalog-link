@@ -1121,7 +1121,7 @@ function loadData() {
         };
       }
 
-      async function mergeRemoteGithubProducts() {
+  async function mergeRemoteGithubProducts() {
   if (state.isSharedReadOnly) return;
   try {
     const url = `https://raw.githubusercontent.com/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/${GITHUB_CFG.branch}/${GITHUB_CFG.file}?t=${Date.now()}`;
@@ -1143,7 +1143,6 @@ function loadData() {
     // Abaikan jika file produk.json belum ada atau jaringan offline
   }
 }
-
       function initTheme() {
         let dark = false;
         try {
