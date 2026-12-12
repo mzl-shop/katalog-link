@@ -366,7 +366,7 @@
 
           <div class="md:col-span-12">
             <label for="inputGithubToken" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              GitHub Token (Opsional — isi jika ingin ikut simpan ke produk.json)
+              GitHub Token (Opsional — isi jika ingin ikut simpan ke produk.json &amp; toko.json)
             </label>
             <input
               id="inputGithubToken"
@@ -775,6 +775,7 @@
         owner: 'mzl-shop',
         repo: 'katalog-link',
         file: 'produk.json',
+        storeFile: 'toko.json',
         branch: 'main'
       };
 
@@ -818,6 +819,12 @@
         if (!trimmed) return '';
         if (/^https?:\/\//i.test(trimmed)) return trimmed;
         return 'https://' + trimmed;
+      }
+
+      function isValidMediaSrc(src) {
+        if (!src) return false;
+        if (/^data:image\//i.test(src)) return true;
+        return isValidUrl(src);
       }
 
       function isValidUrl(str) {
@@ -910,6 +917,61 @@
         return btoa(binary);
       }
 
+      function getCurrentStorePayload() {
+        let galleryAvatar = '';
+        let galleryBg = '';
+        try {
+          galleryAvatar = localStorage.getItem(STORAGE_KEYS.GALLERY_PROFILE) || '';
+          galleryBg = localStorage.getItem(STORAGE_KEYS.GALLERY_BG) || '';
+        } catch (e) {}
+
+        return {
+          storeName: state.profile.storeName || DEFAULT_PROFILE.storeName,
+          storeBio: state.profile.storeBio || DEFAULT_PROFILE.storeBio,
+          storeAvatar: galleryAvatar || state.profile.storeAvatar || '',
+          backgroundImage: galleryBg || ''
+        };
+      }
+
+      async function simpanProfilKeGithubJson(token) {
+        if (!token) return;
+
+        const apiUrl = `https://api.github.com/repos/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/contents/${GITHUB_CFG.storeFile}?ref=${GITHUB_CFG.branch}`;
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json'
+        };
+
+        const payload = getCurrentStorePayload();
+        const kontenBase64 = encodeUtf8Base64(JSON.stringify(payload, null, 2) + '\n');
+
+        let sha = '';
+        const getRes = await fetch(apiUrl, { headers });
+        if (getRes.ok) {
+          const fileData = await getRes.json();
+          sha = fileData.sha || '';
+        } else if (getRes.status !== 404) {
+          throw new Error('Gagal mengecek toko.json di GitHub.');
+        }
+
+        const bodyData = {
+          message: 'Update profil & latar belakang toko',
+          content: kontenBase64,
+          branch: GITHUB_CFG.branch
+        };
+        if (sha) bodyData.sha = sha;
+
+        const putRes = await fetch(`https://api.github.com/repos/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/contents/${GITHUB_CFG.storeFile}`, {
+          method: 'PUT',
+          headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
+          body: JSON.stringify(bodyData)
+        });
+
+        if (!putRes.ok) {
+          throw new Error('Gagal simpan ke toko.json di GitHub.');
+        }
+      }
+
       async function simpanProdukKeGithubJson(produkBaru, token) {
         const apiUrl = `https://api.github.com/repos/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/contents/${GITHUB_CFG.file}?ref=${GITHUB_CFG.branch}`;
         const headers = {
@@ -982,10 +1044,11 @@
 
       function encodeCatalogHash() {
         try {
+          const storePayload = getCurrentStorePayload();
           const compactPayload = {
-            n: state.profile.storeName,
-            b: state.profile.storeBio,
-            a: state.profile.storeAvatar,
+            n: storePayload.storeName,
+            b: storePayload.storeBio,
+            a: storePayload.storeAvatar,
             p: state.products.map(function (item) {
               return [
                 item.title,
@@ -1052,7 +1115,8 @@
           return false;
         }
       }
-function loadData() {
+
+      function loadData() {
         if (tryDecodeSharedHash()) {
           return;
         }
@@ -1136,6 +1200,44 @@ function loadData() {
         }
       }
 
+      async function mergeRemoteGithubStore() {
+        if (state.isSharedReadOnly) return;
+        try {
+          const url = `https://raw.githubusercontent.com/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/${GITHUB_CFG.branch}/${GITHUB_CFG.storeFile}?t=${Date.now()}`;
+          const res = await fetch(url);
+          if (!res.ok) return;
+
+          const data = await res.json();
+          if (!data || typeof data !== 'object') return;
+
+          if (typeof data.storeName === 'string' && data.storeName.trim()) {
+            state.profile.storeName = data.storeName.trim();
+          }
+          if (typeof data.storeBio === 'string') {
+            state.profile.storeBio = data.storeBio;
+          }
+          if (typeof data.storeAvatar === 'string') {
+            state.profile.storeAvatar = data.storeAvatar;
+            try {
+              if (data.storeAvatar) {
+                localStorage.setItem(STORAGE_KEYS.GALLERY_PROFILE, data.storeAvatar);
+              }
+            } catch (e) {}
+          }
+          if (typeof data.backgroundImage === 'string' && data.backgroundImage) {
+            try {
+              localStorage.setItem(STORAGE_KEYS.GALLERY_BG, data.backgroundImage);
+            } catch (e) {}
+            applyBackgroundImage(data.backgroundImage);
+          }
+
+          saveProfile();
+          syncHeaderAndMode();
+        } catch (err) {
+          // Abaikan jika toko.json belum ada atau jaringan offline
+        }
+      }
+
       function initTheme() {
         let dark = false;
         try {
@@ -1160,7 +1262,7 @@ function loadData() {
         } catch (e) {}
       }
 
-        function openModal(modalId) {
+      function openModal(modalId) {
         const modal = $(modalId);
         if (!modal) return;
         modal.classList.remove('hidden');
@@ -1187,7 +1289,7 @@ function loadData() {
         const galleryAvatar = (function () {
           try { return localStorage.getItem(STORAGE_KEYS.GALLERY_PROFILE) || ''; } catch (e) { return ''; }
         })();
-        const activeAvatar = galleryAvatar || (state.profile.storeAvatar && isValidUrl(state.profile.storeAvatar) ? state.profile.storeAvatar : '');
+        const activeAvatar = galleryAvatar || (state.profile.storeAvatar && isValidMediaSrc(state.profile.storeAvatar) ? state.profile.storeAvatar : '');
 
         if (activeAvatar) {
           avatarImg.src = activeAvatar;
@@ -1653,14 +1755,11 @@ function loadData() {
 
       function exportJsonBackup() {
         try {
+          const storePayload = getCurrentStorePayload();
           const payload = {
             version: 2,
             exportedAt: new Date().toISOString(),
-            profile: {
-              storeName: state.profile.storeName,
-              storeBio: state.profile.storeBio,
-              storeAvatar: state.profile.storeAvatar
-            },
+            profile: storePayload,
             products: state.products
           };
           const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1712,6 +1811,10 @@ function loadData() {
               if (parsed.profile.storeName) state.profile.storeName = String(parsed.profile.storeName);
               if (typeof parsed.profile.storeBio === 'string') state.profile.storeBio = parsed.profile.storeBio;
               if (typeof parsed.profile.storeAvatar === 'string') state.profile.storeAvatar = parsed.profile.storeAvatar;
+              if (typeof parsed.profile.backgroundImage === 'string' && parsed.profile.backgroundImage) {
+                try { localStorage.setItem(STORAGE_KEYS.GALLERY_BG, parsed.profile.backgroundImage); } catch (e) {}
+                applyBackgroundImage(parsed.profile.backgroundImage);
+              }
               saveProfile();
             }
             saveProducts();
@@ -1764,6 +1867,17 @@ function loadData() {
         document.body.style.backgroundAttachment = 'fixed';
       }
 
+      async function syncStoreToGithubIfTokenPresent(successMsg) {
+        const token = $('inputGithubToken') ? $('inputGithubToken').value.trim() : '';
+        if (!token) return;
+        try {
+          await simpanProfilKeGithubJson(token);
+          showToast(successMsg || 'Profil & latar belakang tersimpan ke toko.json!', 'success');
+        } catch (err) {
+          showToast(err.message || 'Gagal sinkron ke toko.json.', 'error');
+        }
+      }
+
       function initGalleryAndImagePickers() {
         const profilInput = $('inputFotoProfilGaleri');
         const latarInput = $('inputLatarGaleri');
@@ -1775,11 +1889,14 @@ function loadData() {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function () {
+            reader.onload = async function () {
               const dataUrl = reader.result;
               try { localStorage.setItem(STORAGE_KEYS.GALLERY_PROFILE, dataUrl); } catch (err) {}
+              state.profile.storeAvatar = dataUrl;
+              saveProfile();
               syncHeaderAndMode();
               showToast('Foto profil dari galeri diterapkan!', 'success');
+              await syncStoreToGithubIfTokenPresent('Foto profil tersimpan ke toko.json!');
             };
             reader.readAsDataURL(file);
           });
@@ -1790,11 +1907,12 @@ function loadData() {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function () {
+            reader.onload = async function () {
               const dataUrl = reader.result;
               try { localStorage.setItem(STORAGE_KEYS.GALLERY_BG, dataUrl); } catch (err) {}
               applyBackgroundImage(dataUrl);
               showToast('Latar belakang dari galeri diterapkan!', 'success');
+              await syncStoreToGithubIfTokenPresent('Latar belakang tersimpan ke toko.json!');
             };
             reader.readAsDataURL(file);
           });
@@ -1865,6 +1983,7 @@ function loadData() {
               loadData();
               syncHeaderAndMode();
               mergeRemoteGithubProducts();
+              mergeRemoteGithubStore();
               showToast('Kembali ke katalog lokal perangkat ini.', 'info');
               break;
             case 'open-settings':
@@ -1962,21 +2081,22 @@ function loadData() {
           }
         });
 
-        $('settingsForm').addEventListener('submit', function (e) {
+        $('settingsForm').addEventListener('submit', async function (e) {
           e.preventDefault();
           if (!state.isAdmin) return;
 
           const newName = $('settingStoreName').value.trim();
           const newBio = $('settingStoreBio').value.trim();
           const rawAvatar = $('settingStoreAvatar').value.trim();
-          const newAvatar = rawAvatar ? normalizeUrl(rawAvatar) : '';
+          const isDataAvatar = /^data:image\//i.test(rawAvatar);
+          const newAvatar = rawAvatar ? (isDataAvatar ? rawAvatar : normalizeUrl(rawAvatar)) : '';
           const newPin = $('settingNewPin').value.trim();
 
           if (!newName) {
             showToast('Nama toko wajib diisi.', 'error');
             return;
           }
-          if (newAvatar && !isValidUrl(newAvatar)) {
+          if (newAvatar && !isDataAvatar && !isValidUrl(newAvatar)) {
             showToast('URL avatar tidak valid.', 'error');
             return;
           }
@@ -1990,10 +2110,19 @@ function loadData() {
           state.profile.storeAvatar = newAvatar;
           if (newPin) state.profile.adminPin = newPin;
 
+          try {
+            if (newAvatar) {
+              localStorage.setItem(STORAGE_KEYS.GALLERY_PROFILE, newAvatar);
+            } else {
+              localStorage.removeItem(STORAGE_KEYS.GALLERY_PROFILE);
+            }
+          } catch (err) {}
+
           saveProfile();
           syncHeaderAndMode();
           closeModal('settingsModal');
           showToast('Pengaturan toko berhasil disimpan!', 'success');
+          await syncStoreToGithubIfTokenPresent('Pengaturan toko tersimpan ke toko.json!');
         });
 
         $('importJsonFile').addEventListener('change', function (e) {
@@ -2045,6 +2174,7 @@ function loadData() {
         initGalleryAndImagePickers();
         syncHeaderAndMode();
         mergeRemoteGithubProducts();
+        mergeRemoteGithubStore();
 
         if (window.location.hash === '#admin' && !state.isAdmin && !state.isSharedReadOnly) {
           handleToggleAdminMode();
