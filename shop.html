@@ -1060,18 +1060,13 @@
 
         state.isSharedReadOnly = false;
 
-        try {
-          const rawProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
-          if (rawProducts !== null) {
-            const parsed = JSON.parse(rawProducts);
-            state.products = Array.isArray(parsed) ? parsed : [];
-          } else {
-            state.products = SAMPLE_PRODUCTS.slice();
-            saveProducts();
-          }
-        } catch (e) {
-          state.products = SAMPLE_PRODUCTS.slice();
+function loadData() {
+        if (tryDecodeSharedHash()) {
+          return;
         }
+
+        state.isSharedReadOnly = false;
+        state.products = [];
 
         try {
           const rawProfile = localStorage.getItem(STORAGE_KEYS.PROFILE);
