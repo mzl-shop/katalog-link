@@ -1120,29 +1120,29 @@ function loadData() {
           createdAt: Date.now() + 100000 - idx * 1000
         };
       }
-
   async function mergeRemoteGithubProducts() {
-  if (state.isSharedReadOnly) return;
-  try {
-    const url = `https://raw.githubusercontent.com/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/${GITHUB_CFG.branch}/${GITHUB_CFG.file}?t=${Date.now()}`;
-    const res = await fetch(url);
-    if (!res.ok) return;
-    const dataProduk = await res.json();
-    if (!Array.isArray(dataProduk)) return;
+        if (state.isSharedReadOnly) return;
+        try {
+          const url = `https://raw.githubusercontent.com/${GITHUB_CFG.owner}/${GITHUB_CFG.repo}/${GITHUB_CFG.branch}/${GITHUB_CFG.file}?t=${Date.now()}`;
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const dataProduk = await res.json();
+          if (!Array.isArray(dataProduk) || dataProduk.length === 0) return;
 
-    const mapped = dataProduk
-      .map(function (item, idx) {
-        return mapRemoteItemToProduct(item, idx);
-      })
-      .filter(Boolean);
+          const existingUrls = new Set(state.products.map(function (p) { return p.url; }));
+          const mapped = dataProduk
+            .map(function (item, idx) { return mapRemoteItemToProduct(item, idx); })
+            .filter(function (item) { return item && !existingUrls.has(item.url); });
 
-    state.products = mapped;
-    saveProducts();
-    renderCatalog();
-  } catch (err) {
-    // Abaikan jika file produk.json belum ada atau jaringan offline
-  }
-}
+          if (mapped.length > 0) {
+            state.products = mapped.concat(state.products);
+            renderCatalog();
+          }
+        } catch (err) {
+          // Abaikan jika file produk.json belum ada atau jaringan offline
+        }
+      }
+ 
       function initTheme() {
         let dark = false;
         try {
